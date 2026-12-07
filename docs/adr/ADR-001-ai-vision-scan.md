@@ -1,6 +1,8 @@
 # ADR-001: AI Vision Scan (identifikasi sepatu dari foto)
 
-**Status:** Accepted
+> **Catatan Superseded:** Keputusan dalam dokumen ini sudah tidak berlaku. Rute `POST /api/detect-shoe`, modal `AiSettingsModal.tsx`, variabel `GEMINI_API_KEY`, serta seluruh modul Gemini (`src/lib/vision/{gemini,handler,key,match-shoe,schema}.ts`) telah dihapus dan digantikan sepenuhnya oleh **100% On-Device Vision Scan** (`src/lib/vision/ondevice/`) sebagaimana didokumentasikan di [ADR-002](ADR-002-on-device-shoe-predictor.md).
+
+**Status:** Superseded by [ADR-002](ADR-002-on-device-shoe-predictor.md) (BYOK Gemini dihapus; digantikan sepenuhnya oleh prediktor on-device SigLIP)
 **Date:** 2026-10-23
 **Deciders:** Pemilik proyek (LariYuk)
 

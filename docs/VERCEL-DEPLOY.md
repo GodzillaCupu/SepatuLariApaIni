@@ -2,7 +2,7 @@
 
 Panduan menyiapkan Vercel agar **hanya branch `production`** yang di-build dan tampil di dashboard. Pengembangan dan pengujian dilakukan di localhost (branch `main`); Vercel tidak menerima Preview dari branch lain.
 
-> Dokumen ini hanya membahas Vercel. Untuk menyamakan database, lihat [`DB-SYNC-TURSO.md`](DB-SYNC-TURSO.md). Untuk keputusan AI Vision (BYOK), lihat [`adr/ADR-001-ai-vision-scan.md`](adr/ADR-001-ai-vision-scan.md).
+> Dokumen ini hanya membahas Vercel. Untuk menyamakan database (termasuk `npm run db:sync`), lihat [`DB-SYNC-TURSO.md`](DB-SYNC-TURSO.md). Untuk keputusan arsitektur Scan Sepatu on-device, lihat [`adr/ADR-002-on-device-shoe-predictor.md`](adr/ADR-002-on-device-shoe-predictor.md).
 
 ---
 
@@ -14,7 +14,7 @@ Panduan menyiapkan Vercel agar **hanya branch `production`** yang di-build dan t
 | URL | domain utama (`nama-proyek.vercel.app` atau domain sendiri) | URL unik per deploy |
 | Env vars | scope **Production** | scope **Preview** |
 
-- Keduanya di-build dengan `NODE_ENV=production`. Akibatnya `GEMINI_API_KEY` di server **selalu diabaikan** di Vercel (hanya berlaku saat development). Scan sepatu di Vercel memakai key milik pengguna (BYOK).
+- Keduanya di-build dengan `NODE_ENV=production`.
 - Proyek tidak memakai `vercel.json`; konfigurasi dilakukan lewat dashboard.
 
 ## 2. Strategi branch
@@ -29,7 +29,7 @@ Hanya merge `main` → `production` saat siap rilis.
 ## 3. Prasyarat
 
 - Repo GitHub terhubung (`GodzillaCupu/SepatuLariApaIni`).
-- Database Turso sudah berisi tabel `shoes` dengan kolom terbaru (fit, breathability, `upper_material`). Cek dengan `npm run db:check` dan `npm run db:audit` memakai `TURSO_*` produksi (lihat `DB-SYNC-TURSO.md`).
+- Database Turso sudah berisi tabel `shoes` dan `shoe_images` dengan skema serta data terbaru (fit, breathability, `upper_material`). Sinkronkan skema dengan `npm run db:push`, sinkronkan data lokal ke Turso dengan `npm run db:sync -- --dry-run` lalu `npm run db:sync`, dan verifikasi memakai `npm run db:check` serta `npm run db:audit` dengan `TURSO_*` produksi (lihat `DB-SYNC-TURSO.md`).
 - Perubahan terbaru sudah di-commit di `main`.
 - `npm run build` lulus di lokal (sebelum merge ke `production`).
 
@@ -81,7 +81,6 @@ Lalu periksa **Settings → Domains**: domain utama harus menunjuk ke Production
 |---|---|---|
 | `TURSO_DATABASE_URL` | `libsql://<nama-db>-<user>.turso.io` | **Production saja** |
 | `TURSO_AUTH_TOKEN` | token Turso (read/write sesuai kebutuhan) | **Production saja** |
-| `GEMINI_API_KEY` | **jangan dibuat** | — |
 
 Catatan:
 - Buang centang Preview dan Development agar tidak ada build non-production yang membaca database produksi.
@@ -114,23 +113,18 @@ Ganti `<domain>` dengan domain Production.
 # data dari Turso (bukan fallback): total sesuai jumlah baris di DB
 curl -s https://<domain>/api/shoes | head -c 200
 
-# POST tanpa body valid → 400
-curl -s -X POST https://<domain>/api/detect-shoe \
-  -H 'content-type: application/json' -d '{"image":"x","mimeType":"image/jpeg"}'
-
-# POST valid tanpa key → 401 KEY_REQUIRED (membuktikan key server tidak aktif di production)
-curl -s -X POST https://<domain>/api/detect-shoe -H 'content-type: application/json' \
-  -d "{\"image\":\"$(printf 'A%.0s' {1..200})\",\"mimeType\":\"image/jpeg\"}"
+# indeks vektor on-device vision tersedia sebagai aset statis
+curl -sI https://<domain>/vision/manifest-siglip-v1.json | head -n 5
 ```
 
-Cek manual di HP: `/` (katalog), `/bandingkan?ids=<id1>,<id2>`, `/panduan`, tombol **Scan sepatu** (butuh key Gemini sendiri di Pengaturan AI), lalu **Add to Home Screen** dan mode offline (Service Worker hanya aktif di build production / https).
+Cek manual di HP: `/` (katalog + filter Road/Trail & Brand), `/bandingkan?ids=<id1>,<id2>`, `/panduan`, tombol **Scan sepatu** (berjalan 100% on-device via WASM tanpa API key; meminta konfirmasi unduh model ~100 MB pertama kali lalu di-cache oleh Workbox), lalu **Add to Home Screen** dan mode offline (Service Worker hanya aktif di build production / https).
 
 Di tab **Deployments** hanya deployment dari `production` yang boleh muncul.
 
 ## 8. Perilaku yang perlu diketahui
 
-- **Cache data**: `/api/shoes` memakai `s-maxage=3600` (CDN) dan `/api/shoes/[id]` `s-maxage=86400`. Setelah scrape ulang atau sinkron DB, data baru bisa butuh hingga 1 jam (daftar) / 24 jam (detail) untuk terlihat; Service Worker menambahkan cache `NetworkFirst` 24 jam di sisi klien. Untuk segera melihat data baru, lakukan **Redeploy** (tanpa cache build) atau tunggu TTL.
-- **Scan sepatu**: `POST /api/detect-shoe` ber-`no-store`, `maxDuration = 30` detik, body dibatasi ±4 MB (foto diperkecil di klien). Tidak jalan offline.
+- **Cache data**: `/api/shoes` memakai `s-maxage=3600` (CDN) dan `/api/shoes/[id]` `s-maxage=86400`. Setelah scrape ulang atau `npm run db:sync`, data baru bisa butuh hingga 1 jam (daftar) / 24 jam (detail) untuk terlihat; Service Worker menambahkan cache `NetworkFirst` 24 jam di sisi klien. Untuk segera melihat data baru, lakukan **Redeploy** (tanpa cache build) atau tunggu TTL.
+- **Scan sepatu**: berjalan **100% on-device** di browser (SigLIP WASM + indeks vektor statis `/vision/*`, tanpa fungsi serverless atau API key). Setelah pengguna menyetujui unduhan awal model (~100 MB), Workbox runtime caching menyimpan indeks `/vision/*` dan aset model HuggingFace sehingga scan berikutnya (termasuk saat offline) tidak mengunduh ulang.
 - **Gambar produk**: host yang diizinkan ada di `next.config.mjs` (`cdn.runrepeat.com`, `runrepeat.com`, `images.unsplash.com`). Sumber gambar baru harus ditambahkan di sana, lalu rilis ulang.
 - **File Service Worker** (`public/sw.js`, `public/workbox-*`) di-ignore Git dan dibuat saat `npm run build`; jangan di-commit.
 
@@ -141,9 +135,6 @@ Di tab **Deployments** hanya deployment dari `production` yang boleh muncul.
 | Hanya 6 sepatu tampil | `TURSO_*` kosong/salah di scope Production, atau DB tidak terjangkau | Periksa env var, **Redeploy**, cek log fungsi (`[ShoeService] Database unavailable`) |
 | Push ke `production` tidak membuat deployment | Ignored Build Step salah ketik, atau Production Branch belum `production` | Periksa §4.3–4.4; pastikan repo terhubung |
 | Push ke `main` tetap membuat Preview | Ignored Build Step belum diatur | Atur §4.4 |
-| `401 KEY_REQUIRED` saat Scan | Normal: pengguna belum mengisi key | Isi key di **Pengaturan AI** (ikon kunci di halaman utama) |
-| `401 KEY_INVALID` | Key Gemini salah / tidak punya akses | Buat key baru di <https://aistudio.google.com/apikey> |
-| `429` saat Scan | Kuota Gemini pengguna habis | Tunggu atau pakai key lain |
 | Build gagal soal tipe | Perubahan belum lolos `tsc` | Jalankan `npx tsc --noEmit` dan `npm run build` di lokal |
 | Gambar kosong (ikon sepatu) | Host gambar belum diizinkan atau URL mati | Tambah host di `next.config.mjs`, rilis ulang |
 

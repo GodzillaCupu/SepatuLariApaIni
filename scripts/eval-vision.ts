@@ -13,6 +13,7 @@
 import * as fs from "fs";
 import * as path from "path";
 import { dequantizeInt8, rankShoes, type IndexRow } from "../src/lib/vision/ondevice/vector";
+import { DEFAULT_MODEL } from "../src/lib/vision/ondevice/index-store";
 import { loadEmbedder } from "./lib/vision-embed";
 
 const OUT = path.resolve(process.cwd(), "public/vision");
@@ -64,7 +65,7 @@ function addTo(t: Tally, rank: number) {
 }
 
 async function main() {
-  const model = arg("--model", "clip");
+  const model = arg("--model", DEFAULT_MODEL);
   const write = process.argv.includes("--write");
   const { manifest, rows } = loadIndex(model);
   const shoesInIndex = new Set(rows.map((r) => r.shoeId));

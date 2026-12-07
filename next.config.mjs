@@ -5,6 +5,61 @@ const withPWA = withPWAInit({
   disable: process.env.NODE_ENV === "development",
   register: true,
   skipWaiting: true,
+  extendDefaultRuntimeCaching: true,
+  // Jangan precache indeks biner vision / dev-samples saat kunjungan pertama; cache on-demand lewat Workbox runtimeCaching.
+  publicExcludes: ["!vision/**/*", "!dev-samples/**/*"],
+  workboxOptions: {
+    // Jangan coba precache biner ONNX Runtime WASM (~27 MB); cache on-demand saat pengguna menyetujui Scan.
+    exclude: [/ort-wasm.*\.wasm$/i],
+    runtimeCaching: [
+      {
+        // Indeks vektor on-device (public/vision/manifest-*-v1.json & index-*-v1.bin)
+        urlPattern: ({ sameOrigin, url }) => sameOrigin && url.pathname.startsWith("/vision/"),
+        handler: "CacheFirst",
+        options: {
+          cacheName: "vision-catalog-index",
+          expiration: {
+            maxEntries: 16,
+            maxAgeSeconds: 30 * 24 * 60 * 60, // 30 hari
+          },
+          cacheableResponse: {
+            statuses: [0, 200],
+          },
+        },
+      },
+      {
+        // Bobot ONNX, config, processor, & WASM model AI dari HuggingFace Hub / CDN LFS (~100 MB)
+        urlPattern: /^https:\/\/(?:[a-z0-9-]+\.)*(?:huggingface\.co|hf\.co|xethub\.hf\.co)\/.*/i,
+        handler: "CacheFirst",
+        options: {
+          cacheName: "huggingface-vision-models",
+          expiration: {
+            maxEntries: 64,
+            maxAgeSeconds: 365 * 24 * 60 * 60, // 1 tahun agar tidak diunduh ulang
+          },
+          cacheableResponse: {
+            statuses: [0, 200],
+          },
+        },
+      },
+      {
+        // Runtime WASM ONNX lokal (/_next/static/media/ort-*.wasm) maupun CDN jsDelivr
+        urlPattern:
+          /(?:\/_next\/static\/media\/ort.*\.(?:wasm|mjs)$|^https:\/\/cdn\.jsdelivr\.net\/npm\/(?:@huggingface\/transformers|onnxruntime-web)@.*)/i,
+        handler: "CacheFirst",
+        options: {
+          cacheName: "transformers-wasm-runtime",
+          expiration: {
+            maxEntries: 32,
+            maxAgeSeconds: 365 * 24 * 60 * 60,
+          },
+          cacheableResponse: {
+            statuses: [0, 200],
+          },
+        },
+      },
+    ],
+  },
 });
 
 /** @type {import('next').NextConfig} */

@@ -1,6 +1,5 @@
-import type { DetectOk } from "./handler";
+export const MODEL_CONSENT_STORAGE = "lariyuk.vision_model_consent";
 
-export const KEY_STORAGE = "lariyuk.gemini_key";
 const MAX_SIDE = 1536;
 const JPEG_QUALITY = 0.85;
 
@@ -11,18 +10,19 @@ export class ScanError extends Error {
   }
 }
 
-export function getStoredKey(): string {
+export function hasModelDownloadConsent(): boolean {
   try {
-    return localStorage.getItem(KEY_STORAGE) ?? "";
+    return typeof localStorage !== "undefined" && localStorage.getItem(MODEL_CONSENT_STORAGE) === "1";
   } catch {
-    return "";
+    return false;
   }
 }
 
-export function setStoredKey(key: string): boolean {
+export function setModelDownloadConsent(consented = true): boolean {
   try {
-    if (key.trim()) localStorage.setItem(KEY_STORAGE, key.trim());
-    else localStorage.removeItem(KEY_STORAGE);
+    if (typeof localStorage === "undefined") return false;
+    if (consented) localStorage.setItem(MODEL_CONSENT_STORAGE, "1");
+    else localStorage.removeItem(MODEL_CONSENT_STORAGE);
     return true;
   } catch {
     return false;
@@ -58,26 +58,4 @@ export async function prepareImage(file: File): Promise<{ base64: string; mimeTy
   ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
   const dataUrl = canvas.toDataURL("image/jpeg", JPEG_QUALITY);
   return { base64: dataUrl.split(",")[1] ?? "", mimeType: "image/jpeg", previewUrl: dataUrl };
-}
-
-export async function scanShoe(base64: string, mimeType: string): Promise<DetectOk> {
-  if (typeof navigator !== "undefined" && !navigator.onLine) {
-    throw new ScanError("OFFLINE", "Scan butuh internet. Hubungkan perangkat lalu coba lagi.");
-  }
-  const key = getStoredKey();
-  let res: Response;
-  try {
-    res = await fetch("/api/detect-shoe", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", ...(key ? { "x-gemini-key": key } : {}) },
-      body: JSON.stringify({ image: base64, mimeType }),
-    });
-  } catch {
-    throw new ScanError("OFFLINE", "Tidak bisa menghubungi server. Periksa koneksi.");
-  }
-  const json = await res.json().catch(() => null);
-  if (!res.ok) {
-    throw new ScanError(json?.error?.code ?? "UPSTREAM", json?.error?.message ?? `Gagal memindai (HTTP ${res.status}).`);
-  }
-  return json as DetectOk;
 }

@@ -62,32 +62,35 @@ flowchart TD
 SepatuLariApaIni/
 ├── package.json              # Dependensi runtime & dev scripts
 ├── tsconfig.json             # Konfigurasi TypeScript & path alias (@/*)
-├── next.config.mjs           # Next.js config + PWA wrapper + remotePatterns gambar (runrepeat, unsplash)
+├── next.config.mjs           # Next.js config + PWA Workbox runtime caching + remotePatterns gambar
 ├── tailwind.config.ts        # Styling tokens & warna tema rotasi
 ├── drizzle.config.ts         # Konfigurasi Drizzle Kit untuk migrasi DB
+├── LICENSE                   # Lisensi kode sumber (MIT)
 ├── .env.example              # Template variabel lingkungan
 │
 ├── public/                   # Aset Statis & PWA
 │   ├── manifest.json         # PWA Manifest (nama, ikon any + maskable, theme #10b981)
 │   ├── sw.js, workbox-*.js   # Dihasilkan otomatis saat build (di-gitignore)
-│   └── icons/                # icon-192x192.png, icon-512x512.png, icon.svg
+│   ├── icons/                # icon-192x192.png, icon-512x512.png, icon.svg
+│   └── vision/               # Indeks vektor Int8 katalog (manifest-siglip-v1.json, index-siglip-v1.bin)
 │
 ├── data/                     # Database lokal (SQLite)
-│   └── shoes.db              # File SQLite lokal (57 sepatu); *.bak / *.sql = artefak lokal, di-gitignore
+│   └── shoes.db              # File SQLite lokal; *.bak / *.sql = artefak lokal, di-gitignore
 │
 ├── scripts/                  # Tool CLI Otomasi
 │   ├── scrape-runrepeat.ts   # Scraper satu halaman RunRepeat (+ --dry-run)
 │   ├── scrape-bulk.ts        # Scraper bulk: URL / --file / --catalog / --from-db
+│   ├── sync-turso.ts         # Sinkronisasi inkremental shoes & shoe_images ke Turso (+ --dry-run)
 │   ├── audit-data.ts         # Audit kualitas tabel shoes (read-only)
 │   ├── seed-initial.ts       # Seeder 6 sepatu ikonik awal
 │   ├── test-db-connection.ts # Script diagnostik koneksi & hitung tabel DB
+│   ├── audit-images.ts, embed-catalog.ts, eval-vision.ts  # Audit foto → indeks embedding → evaluasi top-K
 │   ├── urls.json             # Contoh daftar URL untuk --file
 │   ├── lib/
 │   │   ├── runrepeat-parser.ts # Parser HTML murni
 │   │   ├── brands.ts           # Daftar brand kanonik + splitBrandModel
 │   │   ├── gallery-images.ts   # Parser galeri foto RunRepeat (product/detail/lab) → tabel shoe_images
 │   │   ├── vision-embed.ts     # Pembungkus model embedding (transformers.js, Node) untuk script
-│   ├── audit-images.ts, embed-catalog.ts, eval-vision.ts  # Audit foto → indeks embedding → evaluasi top-K
 │   │   ├── classify-fit.ts     # Definisi sizing & breathability
 │   │   └── classify-shoe.ts    # Klasifikasi kategori (30 kategori)
 │   ├── __tests__/            # Unit test vitest
@@ -96,10 +99,11 @@ SepatuLariApaIni/
 │
 ├── docs/                     # Dokumentasi
 │   ├── ARCHITECTURE.md       # (Dokumen ini)
-│   ├── DB-SYNC-TURSO.md      # Sinkronisasi SQLite lokal → Turso (backup, replace, rollback)
+│   ├── DB-SYNC-TURSO.md      # Sinkronisasi SQLite lokal → Turso (db:sync, backup, replace, rollback)
+│   ├── VERCEL-DEPLOY.md      # Panduan deployment Production ke Vercel
 │   ├── PRD.md                # Visi produk awal (sebagian belum dikerjakan)
-│   ├── adr/ADR-001-ai-vision-scan.md # Keputusan arsitektur AI Vision (BYOK)
-│   ├── adr/ADR-002-on-device-shoe-predictor.md # Prediktor on-device + multi-foto (Proposed)
+│   ├── adr/ADR-001-ai-vision-scan.md # AI Vision BYOK Gemini (Superseded by ADR-002)
+│   ├── adr/ADR-002-on-device-shoe-predictor.md # Prediktor on-device SigLIP + multi-foto (Accepted)
 │   ├── PROJECT_NOTES.md      # Status & patokan pengerjaan
 │   └── running-shoe-categories-guide.md # Panduan kategori sepatu
 │
@@ -126,9 +130,15 @@ SepatuLariApaIni/
     │   └── guide.ts          # Konten halaman /panduan (rotasi, fit, breathability)
     │
     ├── lib/                  # Logika murni (mudah dites, tanpa alias @/)
-    │   ├── text.ts           # normalizeName (dipakai scraper & matcher)
+    │   ├── text.ts           # normalizeName (dipakai scraper & util teks)
     │   ├── compare.ts        # Util banding sepatu (leader, bar, diff, parse ids)
-    │   └── vision/           # AI Vision: schema, key, gemini, match-shoe, handler, client
+    │   └── vision/           # On-Device Vision Scan (tanpa server / API key)
+    │       ├── client.ts     # prepareImage (resize & konversi foto di browser)
+    │       └── ondevice/
+    │           ├── embedder.ts    # SigLIP WASM (Xenova/siglip-base-patch16-224 via @huggingface/transformers)
+    │           ├── index-store.ts # Pemuat & parser manifest + indeks vektor Int8 (/vision/*)
+    │           ├── predict.ts     # Orkestrasi prediksi on-device & filter kandidat
+    │           └── vector.ts      # Dekuantisasi Int8 & cosine similarity rankShoes
     │
     ├── components/           # Komponen UI React (Client Components)
     │   ├── Navbar.tsx        # Header dengan indikator status online/offline
@@ -136,15 +146,14 @@ SepatuLariApaIni/
     │   ├── ShoeCard.tsx      # Kartu ringkasan spesifikasi lab + thumbnail
     │   ├── ShoeImage.tsx     # next/image dengan fallback ikon
     │   ├── FitBadges.tsx     # Badge fit & adem/panas
-    │   ├── ScanShoeSheet.tsx # Bottom sheet Scan (kamera/galeri → hasil/kandidat)
-    │   ├── AiSettingsModal.tsx # Modal BYOK: simpan/hapus key Gemini (localStorage)
-    │   └── ShoeDetailModal.tsx # Bottom sheet detail specs & pros/cons
+    │   ├── ScanShoeSheet.tsx # Bottom sheet Scan on-device (konfirmasi model, panduan framing, filter kandidat)
+    │   └── ShoeDetailModal.tsx # Bottom sheet detail specs, pros/cons & tombol Bandingkan
     │
     └── app/                  # Next.js App Router Layer
         ├── layout.tsx        # Root HTML layout, metadata, viewport, manifest
         ├── icon.svg, favicon.ico, apple-icon.png  # Ikon app (konvensi Next.js)
         ├── globals.css       # Directives Tailwind CSS
-        ├── page.tsx          # Halaman katalog: search, chip kategori, panel Fit & Breathability
+        ├── page.tsx          # Halaman katalog: search, filter Road/Trail, Brand, kategori, Fit & Breathability
         ├── panduan/
         │   └── page.tsx      # Halaman Panduan Filter (3 tab)
         ├── bandingkan/
@@ -157,8 +166,6 @@ SepatuLariApaIni/
                 │   └── route.ts     # GET /api/shoes/:id (detail)
                 └── categories/
                     └── route.ts     # GET /api/shoes/categories (metadata)
-            └── detect-shoe/
-                └── route.ts         # POST /api/detect-shoe (AI Vision, no-store)
 ```
 
 ---
@@ -168,7 +175,7 @@ SepatuLariApaIni/
 ### A. Next.js App Router & REST API
 - `src/app/page.tsx` bertindak sebagai *Client Component* (`"use client"`).
 - Pada saat komponen dimuat pertama kali (`useEffect`), aplikasi memanggil `fetch('/api/shoes')`.
-- Pemfilteran di UI dilakukan **client-side** atas seluruh hasil `/api/shoes` (pencarian, kategori cocok ke `category` atau `subCategory`, Fit, Breathability); query param API tetap tersedia untuk klien lain.
+- Pemfilteran di UI dilakukan **client-side** atas seluruh hasil `/api/shoes` (pencarian, medan Road vs Trail, Brand, kategori cocok ke `category` atau `subCategory`, Fit, Breathability); query param API tetap tersedia untuk klien lain.
 - API endpoint (`src/app/api/shoes/route.ts`) berjalan di lingkungan serverless. Endpoint ini menerima query parameter (seperti `?category=daily_trainer`, `?search=novablast`, `?sizing=true_to_size`, `?breathability=cool`) dan mendelegasikannya ke `shoe.service.ts`.
 
 ### B. Business Service & Drizzle ORM
@@ -184,7 +191,7 @@ SepatuLariApaIni/
 - Driver membaca konfigurasi dari `.env` / `.env.local`:
   - **Turso Cloud (Remote)**: URL berformat `libsql://...` dipasangkan dengan `TURSO_AUTH_TOKEN`. Driver membuka koneksi HTTPS/WebSocket aman ke Turso Cloud di AWS edge.
   - **SQLite Lokal (Offline)**: URL berformat `file:./data/shoes.db`, driver secara otomatis melakukan I/O langsung ke file lokal tanpa memerlukan internet.
-- Skema tabel disinkronkan ke cloud atau lokal menggunakan `npm run db:push`, dan diverifikasi statusnya via `npm run db:check`. Untuk menyalin **data** lokal ke Turso, lihat `docs/DB-SYNC-TURSO.md`.
+- Skema tabel disinkronkan ke cloud atau lokal menggunakan `npm run db:push`, dan diverifikasi statusnya via `npm run db:check`. Untuk menyinkronkan **data** (`shoes` dan `shoe_images`) dari SQLite lokal ke Turso secara inkremental, gunakan `npm run db:sync` (`scripts/sync-turso.ts`, mendukung `--dry-run`); detail prosedur lengkap ada di `docs/DB-SYNC-TURSO.md`.
 
 ### D. Scraper & Definisi Data
 - Parser (`scripts/lib/runrepeat-parser.ts`) bersifat murni (HTML → objek) sehingga dapat dites dengan fixture. Brand/model dipisah oleh `brands.ts`; sizing & breathability oleh `classify-fit.ts`; kategori oleh `classify-shoe.ts`.
@@ -194,24 +201,28 @@ SepatuLariApaIni/
 ### E. Gambar Produk
 - `ShoeImage.tsx` memakai `next/image` (`fill`, `object-contain`) dengan `imageUrl` dari RunRepeat. Hostname harus terdaftar di `images.remotePatterns` (`next.config.mjs`). Bila URL kosong atau `onError`, tampil ikon `Footprints`.
 
-### F. AI Vision Scan (`/api/detect-shoe`)
+### F. On-Device Vision Scan (SigLIP WASM)
 ```
-Browser (resize 1024px JPEG, key dari localStorage)
-   └─ POST /api/detect-shoe  (header x-gemini-key)
-        └─ handleDetect (src/lib/vision/handler.ts)
-             ├─ resolveApiKey: BYOK → (dev saja) GEMINI_API_KEY → 401
-             ├─ validasi Zod (mime, ukuran)
-             ├─ Gemini 2.5 Flash (REST, JSON terstruktur)
-             └─ matchShoe → katalog `shoes` (fuzzy, di memori)
+ScanShoeSheet.tsx (konfirmasi unduh model ~100 MB + panduan framing tampak samping + filter Brand / Road-Trail)
+   └─ prepareImage (src/lib/vision/client.ts)
+        └─ predictShoes (src/lib/vision/ondevice/predict.ts)
+             ├─ embedImage (ondevice/embedder.ts)
+             │    └─ SigLIP Xenova/siglip-base-patch16-224 (@huggingface/transformers WASM)
+             ├─ loadCatalogIndex (ondevice/index-store.ts)
+             │    └─ /vision/manifest-siglip-v1.json & /vision/index-siglip-v1.bin (vektor Int8)
+             └─ rankShoes (ondevice/vector.ts)
+                  └─ cosine similarity (+ filter opsional Brand & Road/Trail) → top-K kandidat sepatu
 ```
-- Key dikirim via header (bukan URL) ke Gemini (`x-goog-api-key`) dan tidak pernah dilog/disimpan. Keputusan & alternatif: `docs/adr/ADR-001-ai-vision-scan.md`.
-- POST tidak di-cache Service Worker (hanya GET); saat offline UI menampilkan pesan khusus.
+- Seluruh alur berjalan **100% di sisi klien (browser)** tanpa endpoint server, tanpa API key, dan foto pengguna tidak pernah meninggalkan perangkat.
+- Pada penggunaan pertama, `ScanShoeSheet.tsx` meminta persetujuan pengguna untuk mengunduh model (~100 MB) dan mencatat persetujuan tersebut di `localStorage`.
+- Keputusan arsitektur, evaluasi model, dan pipeline indeks multi-foto dijelaskan di `docs/adr/ADR-002-on-device-shoe-predictor.md` (menggantikan `ADR-001`).
 
 ### G. PWA & Service Worker (`@ducanh2912/next-pwa`)
 - Konfigurasi diatur dalam `next.config.mjs`.
 - Saat build (`npm run build`), Workbox mengompilasi `public/sw.js`.
 - Service worker memotong (*intercept*) request jaringan:
   - File HTML, JS, CSS, dan icon disimpan di **Cache API**.
-  - Respons API `/api/shoes` disimpan dengan strategi *stale-while-revalidate*.
-  - Ketika browser kehilangan koneksi internet (offline), Service Worker melayani data dari cache, dan komponen `Navbar.tsx` secara otomatis menampilkan lencana **"Offline Mode"**.
+  - Respons API `/api/shoes` disimpan dengan strategi *stale-while-revalidate* / *network-first*.
+  - **Runtime caching aset AI Vision**: `next.config.mjs` mendaftarkan aturan Workbox untuk meng-cache indeks katalog statis `/vision/*` serta bobot model HuggingFace (`huggingface.co` / CDN terkait) sehingga model SigLIP ~100 MB tidak perlu diunduh ulang pada scan berikutnya dan tetap berfungsi saat offline.
+  - Ketika browser kehilangan koneksi internet (offline), Service Worker melayani data katalog dan aset model dari cache, dan komponen `Navbar.tsx` secara otomatis menampilkan lencana **"Offline Mode"**.
 

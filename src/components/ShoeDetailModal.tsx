@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { RunningShoe } from "@/types";
 import { CATEGORIES_META } from "@/constants/categories";
 import { ShoeImage } from "@/components/ShoeImage";
@@ -13,14 +14,26 @@ import {
   Gauge,
   Layers,
   Sparkles,
+  GitCompareArrows,
 } from "lucide-react";
 
 interface Props {
   shoe: RunningShoe | null;
   onClose: () => void;
+  compared?: boolean;
+  compareIds?: string[];
+  maxCompare?: number;
+  onToggleCompare?: (shoe: RunningShoe) => void;
 }
 
-export function ShoeDetailModal({ shoe, onClose }: Props) {
+export function ShoeDetailModal({
+  shoe,
+  onClose,
+  compared = false,
+  compareIds = [],
+  maxCompare = 3,
+  onToggleCompare,
+}: Props) {
   if (!shoe) return null;
 
   const meta = CATEGORIES_META[shoe.category] || {
@@ -35,15 +48,26 @@ export function ShoeDetailModal({ shoe, onClose }: Props) {
   const subMeta = shoe.subCategory ? categoriesRecord[shoe.subCategory] : null;
   const terrainMeta = shoe.terrain ? categoriesRecord[shoe.terrain] : null;
 
+  const compareLimitReached = !compared && compareIds.length >= maxCompare;
+  const directCompareIds = compared
+    ? compareIds
+    : compareIds.length < maxCompare
+    ? [...compareIds, shoe.id]
+    : compareIds;
+  const canJumpToCompare = directCompareIds.length >= 2 && directCompareIds.includes(shoe.id);
+
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden border border-slate-100">
         {/* Modal Header */}
-        <div className="p-4 sm:p-6 border-b border-slate-100 flex items-start justify-between bg-slate-50/50">
-          <div>
+        <div className="p-4 sm:p-6 border-b border-slate-100 flex items-start justify-between gap-3 bg-slate-50/50">
+          <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-1.5 mb-1">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
                 {shoe.brand}
+              </span>
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200/70 text-slate-700">
+                {shoe.surface}
               </span>
               <span
                 className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${meta.badgeBg} ${meta.badgeColor} ${meta.badgeBorder}`}
@@ -69,7 +93,8 @@ export function ShoeDetailModal({ shoe, onClose }: Props) {
 
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-slate-200/70 hover:bg-slate-300 flex items-center justify-center text-slate-600 transition-colors"
+            aria-label="Tutup detail sepatu"
+            className="w-8 h-8 rounded-full bg-slate-200/70 hover:bg-slate-300 flex items-center justify-center text-slate-600 transition-colors shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -84,6 +109,41 @@ export function ShoeDetailModal({ shoe, onClose }: Props) {
             priority
             className="w-full h-48 rounded-2xl border border-slate-100"
           />
+
+          {/* Direct Compare Action Bar */}
+          {onToggleCompare && (
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                aria-pressed={compared}
+                disabled={compareLimitReached}
+                onClick={() => onToggleCompare(shoe)}
+                className={`flex-1 min-w-[150px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs font-bold border transition-all disabled:opacity-45 disabled:cursor-not-allowed ${
+                  compared
+                    ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
+                    : "bg-white text-slate-800 border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/40"
+                }`}
+              >
+                <GitCompareArrows className="w-4 h-4" />
+                {compared
+                  ? `Dipilih untuk Bandingkan (${compareIds.length}/${maxCompare})`
+                  : compareLimitReached
+                  ? `Batas ${maxCompare} Sepatu Tercapai`
+                  : "Bandingkan"}
+              </button>
+
+              {canJumpToCompare && (
+                <Link
+                  href={`/bandingkan?ids=${directCompareIds.join(",")}`}
+                  onClick={onClose}
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-sm"
+                >
+                  <span>Buka Perbandingan ({directCompareIds.length}) →</span>
+                </Link>
+              )}
+            </div>
+          )}
+
           {/* Target Pace Banner */}
           <div className="bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-transparent p-3.5 rounded-2xl border border-emerald-200/50 flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-sm">

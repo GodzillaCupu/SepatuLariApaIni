@@ -9,9 +9,14 @@ import { Pagination } from "@/components/Pagination";
 import { ShoeCard } from "@/components/ShoeCard";
 import { ShoeDetailModal } from "@/components/ShoeDetailModal";
 import { ScanShoeSheet } from "@/components/ScanShoeSheet";
-import { AiSettingsModal } from "@/components/AiSettingsModal";
 import { RunningShoe, Sizing, Breathability } from "@/types";
 import { BREATHABILITY_META } from "@/constants/fit";
+import {
+  collectBrandOptions,
+  matchesBrandFilter,
+  matchesTrackFilter,
+  type TrackFilter,
+} from "@/lib/shoe-filter";
 import {
   Search,
   Sparkles,
@@ -21,7 +26,6 @@ import {
   GitCompareArrows,
   X,
   Camera,
-  KeyRound,
 } from "lucide-react";
 
 const MAX_COMPARE = 3;
@@ -74,6 +78,7 @@ function FilterChips({
         {options.map(([key, label]) => (
           <button
             key={key}
+            type="button"
             onClick={() => onChange(value === key ? "" : key)}
             className={`text-[11px] font-semibold px-3 py-1 rounded-full border transition-colors ${
               value === key
@@ -99,6 +104,8 @@ export function ShoeCatalogClient({
 }: {
   initialShoes: RunningShoe[];
 }) {
+  const [selectedTrack, setSelectedTrack] = useState<TrackFilter>("");
+  const [selectedBrand, setSelectedBrand] = useState<string>("");
   const [selectedCategory, setSelectedCategory] = useState<string>("");
   const [sizingFilter, setSizingFilter] = useState<FitFilter | "">("");
   const [breathFilter, setBreathFilter] = useState<Breathability | "">("");
@@ -107,7 +114,6 @@ export function ShoeCatalogClient({
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [selectedShoe, setSelectedShoe] = useState<RunningShoe | null>(null);
   const [scanOpen, setScanOpen] = useState(false);
-  const [aiSettingsOpen, setAiSettingsOpen] = useState(false);
   const [compareIds, setCompareIds] = useState<string[]>([]);
 
   const toggleCompare = (id: string) =>
@@ -119,9 +125,39 @@ export function ShoeCatalogClient({
         : [...prev, id]
     );
 
-  // Filter client-side untuk pencarian instan 0ms
+  const handleTrackChange = (track: TrackFilter) => {
+    setSelectedTrack(track);
+    if (track && selectedCategory) {
+      const chip = CATEGORIES.find((c) => c.key === selectedCategory);
+      if (chip?.track && chip.track !== track) {
+        setSelectedCategory("");
+      }
+    }
+  };
+
+  const trackCounts = useMemo(() => {
+    let road = 0;
+    let trail = 0;
+    for (const s of initialShoes) {
+      if (matchesTrackFilter(s, "road")) road += 1;
+      if (matchesTrackFilter(s, "trail")) trail += 1;
+    }
+    return { all: initialShoes.length, road, trail };
+  }, [initialShoes]);
+
+  const brandOptions = useMemo(() => {
+    const scoped = selectedTrack
+      ? initialShoes.filter((s) => matchesTrackFilter(s, selectedTrack))
+      : initialShoes;
+    return collectBrandOptions(scoped);
+  }, [initialShoes, selectedTrack]);
+
+  // Filter client-side untuk pencarian instan 0ms (~683 sepatu)
   const filteredShoes = useMemo(() => {
     return initialShoes.filter((s) => {
+      if (!matchesTrackFilter(s, selectedTrack)) return false;
+      if (!matchesBrandFilter(s, selectedBrand)) return false;
+
       const matchCategory = selectedCategory
         ? s.category === selectedCategory || s.subCategory === selectedCategory
         : true;
@@ -137,7 +173,15 @@ export function ShoeCatalogClient({
       const matchBreath = breathFilter ? s.breathability === breathFilter : true;
       return matchCategory && matchSearch && matchSizing && matchBreath;
     });
-  }, [initialShoes, selectedCategory, searchQuery, sizingFilter, breathFilter]);
+  }, [
+    initialShoes,
+    selectedTrack,
+    selectedBrand,
+    selectedCategory,
+    searchQuery,
+    sizingFilter,
+    breathFilter,
+  ]);
 
   const totalPages = Math.max(1, Math.ceil(filteredShoes.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
@@ -152,20 +196,47 @@ export function ShoeCatalogClient({
   // Filter berubah → balik ke halaman 1
   useEffect(() => {
     setPage(1);
-  }, [selectedCategory, searchQuery, sizingFilter, breathFilter]);
+  }, [
+    selectedTrack,
+    selectedBrand,
+    selectedCategory,
+    searchQuery,
+    sizingFilter,
+    breathFilter,
+  ]);
 
   const goToPage = (p: number) => {
     setPage(p);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const hasActiveCatalogFilters = Boolean(
+    selectedTrack ||
+      selectedBrand ||
+      selectedCategory ||
+      sizingFilter ||
+      breathFilter ||
+      searchQuery.trim()
+  );
+
+  const resetAllFilters = () => {
+    setSelectedTrack("");
+    setSelectedBrand("");
+    setSelectedCategory("");
+    setSizingFilter("");
+    setBreathFilter("");
+    setSearchQuery("");
+  };
+
   return (
     <main
-      className={`min-h-screen ${compareIds.length > 0 ? "pb-48" : "pb-32"}`}
+      className={`min-h-screen flex flex-col ${
+        compareIds.length > 0 ? "pb-20" : ""
+      }`}
     >
       <Navbar />
 
-      <div className="max-w-2xl mx-auto px-4 pt-4 space-y-4">
+      <div className="flex-1 w-full max-w-2xl mx-auto px-4 pt-4 space-y-4">
         {/* Hero Section */}
         <div className="bg-gradient-to-br from-slate-900 to-slate-800 text-white p-5 rounded-3xl shadow-sm space-y-2">
           <div className="flex items-center gap-1.5 text-emerald-400 text-xs font-semibold">
@@ -181,17 +252,11 @@ export function ShoeCatalogClient({
           </p>
           <div className="flex items-center gap-2 pt-1">
             <button
+              type="button"
               onClick={() => setScanOpen(true)}
-              className="inline-flex items-center gap-1.5 text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-white px-3.5 py-2 rounded-full"
+              className="inline-flex items-center gap-1.5 text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-white px-3.5 py-2 rounded-full transition-colors"
             >
               <Camera className="w-4 h-4" /> Scan sepatu
-            </button>
-            <button
-              onClick={() => setAiSettingsOpen(true)}
-              aria-label="Pengaturan AI"
-              className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-200"
-            >
-              <KeyRound className="w-4 h-4" />
             </button>
           </div>
         </div>
@@ -208,16 +273,17 @@ export function ShoeCatalogClient({
           />
         </div>
 
-        {/* Horizontal Category Filter */}
-        <div className="space-y-1.5">
-          <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-            Kategori Rotasi
-          </p>
-          <RotationFilter
-            selected={selectedCategory}
-            onSelect={(cat) => setSelectedCategory(cat)}
-          />
-        </div>
+        {/* Road vs Trail + Brand + Rotation Category Filter */}
+        <RotationFilter
+          selected={selectedCategory}
+          onSelect={(cat) => setSelectedCategory(cat)}
+          selectedTrack={selectedTrack}
+          onSelectTrack={handleTrackChange}
+          trackCounts={trackCounts}
+          selectedBrand={selectedBrand}
+          onSelectBrand={setSelectedBrand}
+          brands={brandOptions}
+        />
 
         <Link
           href="/panduan"
@@ -240,6 +306,7 @@ export function ShoeCatalogClient({
         {/* Fit & Breathability Filter (1 tombol) */}
         <div className="space-y-2">
           <button
+            type="button"
             onClick={() => setShowFilter((v) => !v)}
             className="w-full flex items-center justify-between bg-white border border-slate-200/80 rounded-2xl px-3.5 py-2.5 text-xs font-semibold text-slate-700 shadow-sm"
           >
@@ -278,6 +345,7 @@ export function ShoeCatalogClient({
               />
               {(sizingFilter || breathFilter) && (
                 <button
+                  type="button"
                   onClick={() => {
                     setSizingFilter("");
                     setBreathFilter("");
@@ -303,9 +371,10 @@ export function ShoeCatalogClient({
                 </span>
               )}
             </p>
-            {selectedCategory && (
+            {hasActiveCatalogFilters && (
               <button
-                onClick={() => setSelectedCategory("")}
+                type="button"
+                onClick={resetAllFilters}
                 className="text-[11px] font-semibold text-emerald-600 hover:underline"
               >
                 Reset Filter
@@ -320,8 +389,7 @@ export function ShoeCatalogClient({
                 Sepatu Tidak Ditemukan
               </h4>
               <p className="text-xs text-slate-400 max-w-xs mx-auto">
-                Coba gunakan kata kunci brand lain atau pilih kategori
-                &quot;Semua&quot;.
+                Coba gunakan kata kunci brand lain atau tekan &quot;Reset Filter&quot;.
               </p>
             </div>
           ) : (
@@ -347,9 +415,9 @@ export function ShoeCatalogClient({
         </div>
       </div>
 
-      {/* Bar Bandingkan */}
+      {/* Bar Bandingkan (melayang tipis di bawah layar saat aktif, tidak terhalang footer flow normal) */}
       {compareIds.length > 0 && (
-        <div className="fixed bottom-24 inset-x-0 z-30 px-3 pointer-events-none">
+        <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] inset-x-0 z-30 px-3 pointer-events-none">
           <div className="max-w-2xl mx-auto bg-slate-900 text-white rounded-2xl shadow-lg px-3.5 py-2.5 flex items-center gap-3 pointer-events-auto">
             <GitCompareArrows className="w-4 h-4 text-emerald-400 shrink-0" />
             <p className="text-xs flex-1 min-w-0 truncate">
@@ -357,6 +425,7 @@ export function ShoeCatalogClient({
               <span className="text-slate-400"> (maks {MAX_COMPARE})</span>
             </p>
             <button
+              type="button"
               onClick={() => setCompareIds([])}
               aria-label="Kosongkan pilihan"
               className="text-slate-400 hover:text-white"
@@ -382,14 +451,6 @@ export function ShoeCatalogClient({
         shoes={initialShoes}
         onClose={() => setScanOpen(false)}
         onSelectShoe={setSelectedShoe}
-        onOpenSettings={() => {
-          setScanOpen(false);
-          setAiSettingsOpen(true);
-        }}
-      />
-      <AiSettingsModal
-        open={aiSettingsOpen}
-        onClose={() => setAiSettingsOpen(false)}
       />
 
       <SiteFooter />
@@ -398,6 +459,10 @@ export function ShoeCatalogClient({
       <ShoeDetailModal
         shoe={selectedShoe}
         onClose={() => setSelectedShoe(null)}
+        compared={selectedShoe ? compareIds.includes(selectedShoe.id) : false}
+        compareIds={compareIds}
+        maxCompare={MAX_COMPARE}
+        onToggleCompare={(shoe) => toggleCompare(shoe.id)}
       />
     </main>
   );

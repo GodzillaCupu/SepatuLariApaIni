@@ -12,6 +12,8 @@
     "db:studio": "drizzle-kit studio",
     "db:seed": "tsx scripts/seed-initial.ts",
     "db:check": "tsx scripts/test-db-connection.ts",
+    "db:backup:prod": "tsx scripts/backup-turso-prod.ts",
+    "db:sync": "tsx scripts/sync-turso.ts",
     "scrape": "tsx scripts/scrape-runrepeat.ts",
     "scrape:bulk": "tsx scripts/scrape-bulk.ts",
     "scrape:bulk:file": "tsx scripts/scrape-bulk.ts --file scripts/urls.json",
