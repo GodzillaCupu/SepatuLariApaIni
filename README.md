@@ -39,15 +39,11 @@ Kamu bisa langsung memakai LariYuk lewat browser, atau memasangnya ke layar utam
 
 ### 2. Mencari Sepatu Sesuai Kebutuhan Latihanmu
 1. Ketik nama merek atau seri sepatu di **kolom pencarian** bila kamu sudah punya incaran (contoh: `Novablast`, `Pegasus`, `Clifton`, `Speedgoat`).
-2. Atau pilih **Kategori Latihan (Rotasi)** sesuai tujuan larimu:
-   - 🟢 **Daily Trainer** — sepatu harian serbaguna yang awet untuk lari santai & menambah jarak mingguan.
-   - 🟡 **Max Cushion** — bantalan ekstra tebal dan empuk untuk *recovery run* atau menjaga sendi saat kaki lelah.
-   - 🟠 **Tempo / Speed** — ringan dan responsif untuk latihan kecepatan, *interval*, atau *fartlek*.
-   - 🔴 **Race Day / Super Shoes** — sepatu performa tinggi (umumnya berpelat karbon) untuk mengejar waktu terbaik (*Personal Best*) saat lomba.
-   - 🟣 **Trail Running** — sol bercengkeram kuat untuk jalur tanah, batu, dan pegunungan.
-3. Gunakan tombol **Filter** untuk mempersempit pilihan berdasarkan:
-   - **Medan:** *Road* (jalan raya/aspal) atau *Trail* (alam bebas).
-   - **Brand:** pilih merek favoritmu.
+2. Pilih **Medan Lari** (**Semua**, **Road**, atau **Trail**) dan saring berdasarkan **Brand** lewat menu pilihan atau tombol merek populer.
+3. Pilih **Kategori Rotasi** sesuai tujuan larimu:
+   - **Road:** 🟢 *Daily / Easy*, 🏆 *Super Shoes*, ⚡ *Super Trainer*, ⏱️ *Speed / Tempo*, 🛣️ *Long Run*, 🛡️ *Max Cushion*, ⚖️ *Stability*.
+   - **Trail:** 🌲 *Trail Daily*, 🚀 *Trail Super*, ⛰️ *Trail Ultra*, 🪨 *Technical Trail*, 🌿 *Multi Ground*.
+4. Buka panel **Fit & Breathability** untuk mempersempit pilihan berdasarkan:
    - **Ukuran (Fit):** *True to size* (ukuran standar pas), *Sempit / Kecil* (disarankan naik ½–1 nomor atau pilih versi *wide*), atau *Lebar / Besar* (ruang jari lebih lega).
    - **Sirkulasi Udara:** *Adem* (cocok untuk cuaca panas/lembap), *Sedang*, atau *Panas*.
 
@@ -83,7 +79,7 @@ Ketuk kartu sepatu mana pun untuk melihat lembar ringkasannya:
 
 ### 6. Membaca Kamus Istilah & Memberi Masukan
 - Masih bingung arti istilah tertentu? Buka menu **Panduan** untuk penjelasan lengkap setiap kategori sepatu, ukuran (*Fit*), dan sirkulasi udara.
-- Menemukan data yang kurang tepat, punya ide fitur baru, atau ingin mendukung pengembangan aplikasi? Gunakan tombol **Lapor Bug**, **Usul Fitur**, atau **Donasi** di bagian paling bawah halaman.
+- Menemukan data yang kurang tepat, punya ide fitur baru, atau ingin mendukung pengembangan aplikasi? Gunakan tombol **Lapor Bug**, **Request Fitur**, atau **Donasi** di bagian paling bawah halaman.
 
 ---
 

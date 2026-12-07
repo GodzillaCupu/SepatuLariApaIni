@@ -5,7 +5,7 @@
 **Vision:** An open-source, community-driven AI shoe scanner that helps runners identify any running shoe model and instantly understand its intended rotation category (Easy, Tempo, Long Run, Race) backed by lab-tested metrics.  
 **Version:** 1.0.0 (MVP)  
 **Date:** October 2026  
-**Status note:** Dokumen visi awal. Implementasi saat ini berbeda: data berada di database (Drizzle + SQLite/Turso) bukan `data/shoes.json`, fitur AI Vision Scan ditangguhkan, gambar produk dan halaman `/panduan` sudah ada, dan skema/status terkini ada di `docs/PROJECT_NOTES.md`, `docs/ARCHITECTURE.md` serta `scripts/README.md`.  
+**Status note (Arsip Visi Awal):** Dokumen ini merupakan PRD konsep awal proyek (Oktober 2026) dan disimpan sebagai referensi historis. Implementasi produksi saat ini telah berkembang signifikan: penyimpanan memakai **Drizzle ORM + SQLite lokal / Turso Cloud** (`shoes` & `shoe_images`, **643+ sepatu**, bukan `data/shoes.json`), pengenalan foto beralih dari BYOK Gemini (`/api/detect-shoe`) menjadi **100% On-Device Vision Scan berbasis SigLIP WebAssembly** tanpa API key (lihat [`adr/ADR-002-on-device-shoe-predictor.md`](adr/ADR-002-on-device-shoe-predictor.md)), serta dilengkapi halaman `/bandingkan` dan `/panduan`. Untuk dokumentasi aktual, lihat [`DEVELOPER.md`](DEVELOPER.md), [`ARCHITECTURE.md`](ARCHITECTURE.md), dan [`PROJECT_NOTES.md`](PROJECT_NOTES.md).  
 
 ---
 

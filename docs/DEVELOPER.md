@@ -67,8 +67,9 @@ Buka `http://localhost:3000` di browser.
 | Perintah | Fungsi |
 | :--- | :--- |
 | `npm run dev` | Menjalankan Next.js dev server di `localhost:3000` |
+| `npm run lint` | Menjalankan pemeriksaan ESLint Next.js |
 | `npx tsc --noEmit` | Verifikasi tipe TypeScript di seluruh `src/` dan `scripts/` |
-| `npm test` | Menjalankan seluruh unit test Vitest |
+| `npm test` | Menjalankan seluruh unit test Vitest (10 file test / 107 test) |
 | `npm run build` | Membangun bundle production Next.js + Service Worker PWA |
 
 ### Database & Audit Kualitas Data
@@ -84,9 +85,12 @@ Buka `http://localhost:3000` di browser.
 | Perintah | Fungsi |
 | :--- | :--- |
 | `npm run scrape:discover` | Menemukan URL sepatu dari katalog Road & Trail RunRepeat ke `data/scrape-queue.json` |
-| `npm run scrape:bg -- start` | Menjalankan worker scraper bertahap di latar belakang (resumable + circuit breaker) |
+| `npm run scrape:bg -- start` | Menjalankan worker scraper bertahap di latar belakang (`--all` untuk seluruh antrean, `--batch-size <n>`) |
 | `npm run scrape:status` | Memeriksa status worker background & ringkasan progres `data/scrape-queue.json` |
-| `npx tsx scripts/scrape-staged.ts run --retry-failed --all` | Mengulang seluruh item berstatus `failed` satu kali |
+| `npm run scrape:bg -- logs` | Menampilkan 40 baris terakhir dari file log worker terbaru di `data/logs/` |
+| `npm run scrape:bg -- retry` | Mengulang item berstatus `failed` di latar belakang |
+| `npm run scrape:bg -- stop` | Menghentikan worker background secara aman (`SIGTERM`, checkpoint tersimpan) |
+| `npm run scrape:stage` | Menjalankan 1 batch staged scraper di foreground (`scripts/scrape-staged.ts run`) |
 | `npm run scrape:images` | Mengambil/memperbarui galeri foto (`shoe_images`) untuk sepatu yang sudah ada di DB |
 | `npm run scrape:fix` | Memperbarui ulang spesifikasi sepatu dari URL sumber yang tercatat di DB |
 
@@ -147,5 +151,8 @@ Panduan langkah demi langkah konfigurasi branch & verifikasi pasca-deploy tersed
 | [`vision-eval.md`](vision-eval.md) | Hasil benchmark pemilihan model visual on-device (CLIP vs DINOv2 vs SigLIP) |
 | [`running-shoe-categories-guide.md`](running-shoe-categories-guide.md) | Taksonomi lengkap ~30 kategori & sub-kategori sepatu lari |
 | [`../scripts/README.md`](../scripts/README.md) | Detail arsitektur scraper, aturan klasifikasi *fit/breathability*, dan opsi CLI skrip |
+| [`adr/ADR-002-on-device-shoe-predictor.md`](adr/ADR-002-on-device-shoe-predictor.md) | Keputusan arsitektur prediktor sepatu 100% on-device SigLIP + multi-foto (*Accepted*) |
+| [`adr/ADR-001-ai-vision-scan.md`](adr/ADR-001-ai-vision-scan.md) | Arsip keputusan awal AI Vision BYOK Gemini (*Superseded by ADR-002*) |
+| [`Legal document/LEGAL-PANDUAN-OPERASIONAL-DATA.md`](Legal%20document/LEGAL-PANDUAN-OPERASIONAL-DATA.md) | Panduan operasional kepatuhan data, audit sumber RunRepeat, & kajian migrasi sumber data |
 | [`PRD.md`](PRD.md) | Dokumen visi produk awal (referensi historis) |
-| [`../CHANGELOG.md`](../CHANGELOG.md) | Riwayat perubahan versi |
+| [`../CHANGELOG.md`](../CHANGELOG.md) | Riwayat perubahan versi & roadmap pengembangan |

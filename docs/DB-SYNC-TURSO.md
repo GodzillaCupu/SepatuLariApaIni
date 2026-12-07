@@ -31,13 +31,16 @@ TURSO_SYNC_AUTH_TOKEN=<turso-auth-token>
 
 > Jika `TURSO_SYNC_URL` tidak diisi, skrip otomatis membaca `TURSO_DATABASE_URL` dan `TURSO_AUTH_TOKEN` (wajib berskema `libsql://` atau `https://`).
 
-### 2. Jalankan Simulasi (`--dry-run`) Terlebih Dahulu
+### 2. Backup Turso Production & Jalankan Simulasi (`--dry-run`)
 
-Selalu cek jumlah baris sumber vs target tanpa menulis apa pun ke Turso:
+Sebelum menulis ke production, buat snapshot SQL read-only dari Turso Cloud (tanpa perlu memasang Turso CLI), lalu cek selisih jumlah baris sumber vs target dengan `--dry-run`:
 
 ```bash
+npm run db:backup:prod
 npm run db:sync -- --dry-run
 ```
+
+> `npm run db:backup:prod` (`scripts/backup-turso-prod.ts`) menyimpan dump lengkap skema + data + indeks dari `TURSO_SYNC_URL` (atau `TURSO_DATABASE_URL`) ke `data/turso-prod-backup-YYYYMMDD-HHMMSS.sql` beserta alias terbaru `data/turso-prod-backup.sql`.
 
 ### 3. Jalankan Sinkronisasi Incremental ke Turso
 
@@ -98,6 +101,15 @@ Gunakan prosedur manual di bawah ini **hanya** untuk kebutuhan backup `.sql` pen
 > **Peringatan:** Prosedur *full replace* manual menghapus tabel `shoe_images` dan `shoes` di production (`DROP TABLE`) lalu membuatnya ulang dari `data/shoes.db`. Baris yang hanya ada di Turso akan hilang. Wajib jalankan langkah backup terlebih dahulu.
 
 ### 1. Backup Production
+
+Menggunakan script bawaan repo (via `@libsql/client`, direkomendasikan):
+
+```bash
+npm run db:backup:prod
+grep -c "INSERT INTO" data/turso-prod-backup.sql
+```
+
+Atau menggunakan Turso CLI secara langsung:
 
 ```bash
 turso db shell database-sepatulariapaini ".dump" > data/turso-prod-backup.sql

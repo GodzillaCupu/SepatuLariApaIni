@@ -6,6 +6,19 @@ Format log ini mengikuti standar [Keep a Changelog](https://keepachangelog.com/i
 
 ## [Unreleased]
 
+### Changed (BREAKING: 100% On-Device Vision Scan & penghapusan BYOK Gemini) — 2026-12-08
+- **Hapus penuh jalur BYOK Gemini**: rute `POST /api/detect-shoe`, modal `AiSettingsModal.tsx`, env `GEMINI_API_KEY`, dan seluruh modul `src/lib/vision/{gemini,handler,key,match-shoe,schema}.ts` dihapus. `docs/adr/ADR-001-ai-vision-scan.md` ditandai **Superseded by ADR-002**, dan `docs/adr/ADR-002-on-device-shoe-predictor.md` berstatus **Accepted**.
+- **Upgrade `ScanShoeSheet.tsx`**: berjalan 100% on-device memakai **SigLIP** (`Xenova/siglip-base-patch16-224` q8 via `@huggingface/transformers` WASM), dilengkapi dialog persetujuan unduh satu kali (~100 MB, disimpan di `localStorage`), overlay **Panduan Framing: Tampak Samping Penuh**, serta filter kandidat langsung (**Semua / Road / Trail** dan **Brand**).
+- **Workbox runtime caching & build fix (`next.config.mjs`)**: aturan `CacheFirst` untuk indeks katalog `/vision/*` (30 hari), aset model HuggingFace (`huggingface.co`, `hf.co`, `xethub.hf.co`, 1 tahun), dan runtime ONNX WASM (`/_next/static/media/ort*.wasm|.mjs` & `cdn.jsdelivr.net`, 1 tahun); precache mengecualikan `!vision/**/*`, `!dev-samples/**/*`, dan `/ort-wasm.*\.wasm$/i`. Plugin webpack `SkipPreMinifiedOrtMjs` melewati minifikasi ulang SWC pada bundle ONNX Runtime `.mjs` yang memakai `import.meta`.
+
+### Added (Staged background scraper, katalog 643 sepatu, sync Turso & UI baru) — 2026-12-08
+- **Staged & background scraper (`scripts/scrape-staged.ts`, `scripts/scrape-bg.ts`)**: discovery otomatis katalog Road + Trail RunRepeat (683 URL unik), antrean checkpoint atomik `data/scrape-queue.json`, skip URL yang sudah ada di DB, jitter delay adaptif + circuit breaker anti-blokir (`429`/`403`/`503`), log background di `data/logs/`, serta kontrol worker (`discover`, `start`, `status`, `logs`, `retry`, `stop`).
+- **Ekspansi katalog & indeks vektor**: dataset meningkat dari 57 menjadi **643 sepatu** dengan **28.306 baris `shoe_images`** (`1.517` foto seed `usable=1`) dan **21.424 vektor SigLIP Int8** di `public/vision/index-siglip-v1.bin` + `manifest-siglip-v1.json`.
+- **Sinkronisasi & backup Turso otomatis**: `scripts/sync-turso.ts` (`npm run db:sync`) menyinkronkan `shoes` (32 kolom) + `shoe_images` ke Turso Cloud via incremental batch `UPSERT` tanpa `DROP TABLE` (mendukung `--dry-run`, `--shoes-only`, `--images-only`, `--batch-size`, dan pemisahan env `TURSO_SYNC_URL` / `TURSO_SYNC_AUTH_TOKEN`). `scripts/backup-turso-prod.ts` (`npm run db:backup:prod`) membuat dump SQL read-only dari Turso Cloud ke `data/turso-prod-backup-*.sql`.
+- **Refactor SSR katalog & filter baru**: `src/app/page.tsx` kini berupa async Server Component (`revalidate = 3600`) dengan guard fallback `resolveInitialShoes` (`src/lib/load-initial-shoes.ts`) dan komponen interaktif `src/components/ShoeCatalogClient.tsx`. Ditambahkan filter segmented **Medan Lari (Semua / Road / Trail)**, dropdown + chip **Brand** (`src/lib/shoe-filter.ts`), **13 chip Kategori Rotasi** yang kontekstual terhadap medan (`RotationFilter.tsx`), serta **Pagination** 20 sepatu/halaman (`src/components/Pagination.tsx`).
+- **Footer, Donasi & Feedback**: `SiteFooter.tsx`, `DonationModal.tsx` (QR Saweria `/saweriaQR.png`), dan `FeedbackModal.tsx` (**Lapor Bug** & **Request Fitur** via Web3Forms, konfigurasi terpusat di `src/constants/site.ts`).
+- **Dokumentasi & Kepatuhan**: pemisahan `README.md` (panduan pelari/pengguna akhir) dan `docs/DEVELOPER.md` (panduan setup, scraper, vision, sync, & SOP rilis), penambahan `LICENSE` (MIT), `docs/VERCEL-DEPLOY.md`, serta kajian kepatuhan sumber data di `docs/Legal document/`. Suite pengujian kini mencakup **10 file test (107 test Vitest)**.
+
 ### Added (prediktor sepatu on-device, tahap 1–2) — 2026-10-23
 - **Multi-foto per sepatu**: tabel baru `shoe_images` (`shoe_id`, `url`, `kind` product|detail|lab, `label`, `usable`, `source`; unik per shoe+url). Perlu `npm run db:push`. `shoes.image_url` tetap dipakai untuk thumbnail.
 - **Parser galeri** `scripts/lib/gallery-images.ts`: ambil semua foto galeri RunRepeat (hanya galeri sepatu itu), dedupe ukuran (prefer ≥720px), klasifikasi `kind` dari nama file (hanya petunjuk awal; saringan akhir via embedding). `parseRunRepeatHtml` kini mengembalikan `galleryImages`; scraper menyimpannya (`saveGalleryImages`, kegagalan tidak menggagalkan scrape utama).
@@ -101,27 +114,21 @@ Format log ini mengikuti standar [Keep a Changelog](https://keepachangelog.com/i
 
 ## 🎯 Target Pengembangan Berikutnya (Next Targets)
 
-### Milestone 1: Pengayaan Dataset Sepatu (Katalog 30+ Sepatu)
-- [x] Script batch scraping tersedia: `scripts/scrape-bulk.ts` (argumen URL, `--file`, `--catalog`, `--from-db`, `--dry-run`).
-- [~] Katalog sudah 57 sepatu; target 30+ tercapai. Sisa: tambah model populer di Indonesia (Adidas Adizero Boston 12, Adios Pro 3, Hoka Clifton 9, New Balance 1080 v13, Puma Deviate Nitro 2, Brooks Ghost 16, dll).
-- [x] Audit nilai gram/drop/stack lewat `npm run db:audit` (validasi Zod per baris).
-- [ ] Lengkapi `release_year` (32 baris masih 0) dan perbanyak trail / stability / race pendek (kategori ini masih tipis).
-- [ ] Menu terpisah Road vs Trail dan tampilan brand sebagai tabel.
+### Milestone 1: Pengayaan Dataset & Filter Katalog
+- [x] Script batch & staged background scraping (`scripts/scrape-bulk.ts`, `scripts/scrape-staged.ts`, `scripts/scrape-bg.ts`).
+- [x] Ekspansi katalog melampaui target awal: **643 sepatu** Road & Trail tersimpan di DB beserta galeri `shoe_images`.
+- [x] Audit nilai gram/drop/stack lewat `npm run db:audit` (validasi Zod per baris) dan `npm run images:audit`.
+- [x] Filter terpisah **Road vs Trail**, filter **Brand** (dropdown + top brand chips), dan paginasi katalog.
+- [ ] Lengkapi `release_year` pada sepatu lama yang masih bernilai `0` (tidak tersedia di fakta halaman sumber).
+- [ ] Normalisasi `brand` menjadi tabel relasional tersendiri (saat ini string kanonik dari `scripts/lib/brands.ts`).
+- [ ] Tindak lanjut kajian kepatuhan sumber data (`docs/Legal document/`): evaluasi transisi bertahap ke data spesifikasi pabrikan & foto berizin.
 
 ### Milestone 2: Fitur Komparasi Sepatu (Side-by-Side Comparison)
-- [x] Halaman `/bandingkan?ids=a,b` (2–3 sepatu), dipilih lewat tombol "Bandingkan" di kartu.
+- [x] Halaman `/bandingkan?ids=a,b` (2–3 sepatu), dipilih lewat tombol "Bandingkan" di kartu maupun modal detail.
 - [x] Perbandingan visual: selisih berat (gram), drop, tebal stack, jenis pelat, busa, bantalan, fit, adem/panas.
-- [ ] Uji tampilan di perangkat nyata dan tambahkan tombol Bandingkan di modal detail (opsional).
 
-### Milestone 4: AI Vision Scan
-- [x] Rute `POST /api/detect-shoe` (Gemini 2.5 Flash Vision), BYOK default + key server khusus development.
-- [x] Pengaturan AI (modal BYOK) dan lembar Scan (kamera/galeri).
-- [x] Fuzzy matching hasil AI ke tabel `shoes`.
-- [ ] Uji live dengan key Gemini asli & foto nyata; sesuaikan ambang kecocokan (`src/lib/vision/match-shoe.ts`).
-
----
-
--> update selanjutnya (catatan pemilik proyek):
-1. brand jadi tabel sendiri (bukan string) — belum; sementara brand = string kanonik dari `scripts/lib/brands.ts`.
-2. menu Road dan Trail terpisah.
-3. scraping lebih akurat: ambang lebar dari angka mm lab, perbaikan `release_year`.
+### Milestone 3: 100% On-Device Vision Scan (Menggantikan Milestone BYOK Gemini)
+- [x] Prediktor visual 100% on-device berbasis SigLIP WASM (`src/lib/vision/ondevice/`) + indeks Int8 643 sepatu (`public/vision/*-siglip-v1.*`).
+- [x] Konfirmasi unduh model (~100 MB), Workbox runtime caching offline, panduan framing tampak samping, serta filter kandidat Road/Trail & Brand.
+- [x] Penghapusan jalur BYOK Gemini (`ADR-002` menggantikan `ADR-001`).
+- [ ] Perbanyak foto uji nyata dari toko/lapangan di `data/eval/<shoeId>/*.jpg` untuk kalibrasi lanjutan `confidenceLabel` dan uji memori di beragam perangkat iOS Safari / Android Chrome.
