@@ -208,7 +208,7 @@ export function ScanShoeSheet({ open, shoes, onClose, onSelectShoe, onOpenSettin
                 .map((s, i) => (
                   <button key={s.id} data-testid="local-candidate" onClick={() => { onSelectShoe(s); close(); }} className={`w-full text-left flex items-center gap-3 rounded-xl p-2.5 border ${i === 0 ? "bg-emerald-50 border-emerald-200" : "bg-white border-slate-200 hover:border-emerald-300"}`}>
                     <span className="w-5 text-center text-[11px] font-extrabold text-slate-400">{i + 1}</span>
-                    <ShoeImage src={s.imageUrl} alt={`${s.brand} ${s.model}`} sizes="48px" className="w-12 h-12 rounded-lg border border-slate-100 shrink-0" />
+                    <ShoeImage src={s.imageUrl} alt={`${s.brand} ${s.model}`} sizes="48px" className="w-12 h-12 rounded-lg border border-slate-100 shrink-0" imageClassName="p-1" />
                     <p className="text-xs font-bold text-slate-900 min-w-0 truncate">{s.brand} {s.model}</p>
                   </button>
                 ))}
@@ -246,8 +246,8 @@ export function ScanShoeSheet({ open, shoes, onClose, onSelectShoe, onOpenSettin
             )}
 
             {matched && (
-              <button onClick={() => { onSelectShoe(matched); close(); }} className="w-full text-left flex items-center gap-3 bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
-                <ShoeImage src={matched.imageUrl} alt={`${matched.brand} ${matched.model}`} sizes="64px" className="w-16 h-16 rounded-xl border border-emerald-100 shrink-0" />
+              <button key={matched.id} onClick={() => { onSelectShoe(matched); close(); }} className="w-full text-left flex items-center gap-3 bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
+                <ShoeImage src={matched.imageUrl} alt={`${matched.brand} ${matched.model}`} sizes="64px" className="w-16 h-16 rounded-xl border border-emerald-100 shrink-0" imageClassName="p-1.5" />
                 <div className="min-w-0">
                   <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Cocok di katalog</p>
                   <p className="text-sm font-bold text-slate-900">{matched.brand} {matched.model}</p>
@@ -261,7 +261,7 @@ export function ScanShoeSheet({ open, shoes, onClose, onSelectShoe, onOpenSettin
                 <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{matched ? "Mirip lainnya" : "Mungkin salah satu ini"}</p>
                 {candidates.map((s) => (
                   <button key={s.id} onClick={() => { onSelectShoe(s); close(); }} className="w-full text-left flex items-center gap-3 bg-white border border-slate-200 hover:border-emerald-300 rounded-xl p-2.5">
-                    <ShoeImage src={s.imageUrl} alt={`${s.brand} ${s.model}`} sizes="48px" className="w-12 h-12 rounded-lg border border-slate-100 shrink-0" />
+                    <ShoeImage src={s.imageUrl} alt={`${s.brand} ${s.model}`} sizes="48px" className="w-12 h-12 rounded-lg border border-slate-100 shrink-0" imageClassName="p-1" />
                     <p className="text-xs font-bold text-slate-900 min-w-0 truncate">{s.brand} {s.model}</p>
                   </button>
                 ))}
