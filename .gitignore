@@ -35,6 +35,10 @@ data/shoes.db-shm
 data/shoes.db-wal
 data/*.bak
 data/*.sql
+data/logs/
+data/scrape-queue.json
+data/scrape-queue.json.tmp
+data/scrape-bg.pid
 
 # Vercel
 .vercel
@@ -57,3 +61,9 @@ data/eval/
 
 # Foto uji lokal untuk dev server
 public/dev-samples/
+
+# Staged background scraper state & logs
+data/scrape-queue.json
+data/scrape-queue.json.tmp
+data/scrape-worker.pid
+data/logs/
