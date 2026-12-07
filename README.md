@@ -1,168 +1,106 @@
-# LariYuk (SepatuLariApaIni) 👟
+# LariYuk — Kenali Sepatu Lari & Fungsinya dengan Mudah 👟
 
-> **PWA Katalog & Panduan Rotasi Sepatu Lari Berbasis Data Uji Lab.**  
-> Membantu pelari pemula hingga maraton mengenali peran sepatu lari (Daily Trainer, Max Cushion, Tempo, Race Day, Trail) secara instan tanpa bingung istilah marketing.
+**LariYuk** adalah aplikasi panduan dan katalog **640+ sepatu lari** (aspal/*road* maupun alam/*trail*) yang membantu kamu memilih sepatu yang tepat berdasarkan **hasil pengukuran laboratorium independen** — bukan sekadar jargon iklan.
 
-[![Next.js](https://img.shields.io/badge/Next.js-14_App_Router-black?logo=next.js)](https://nextjs.org/)
-[![PWA Ready](https://img.shields.io/badge/PWA-Offline_Ready-emerald?logo=pwa)](https://web.dev/progressive-web-apps/)
-[![Database](https://img.shields.io/badge/Database-SQLite_%2F_Turso-blue?logo=sqlite)](https://turso.tech/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+Gratis, tanpa perlu daftar akun, bisa dipasang di HP tanpa lewat toko aplikasi, dan tetap bisa dipakai meski tanpa sinyal internet.
 
 ---
 
-## 1. Apa Itu LariYuk?
+## Mengapa Pakai LariYuk?
 
-Pasar sepatu lari saat ini dibanjiri oleh puluhan jenis busa (*ZoomX, FF Blast+, Lightstrike, PWRRUN*) dan teknologi pelat (*Carbon, Nylon, TPU*). Masalah sering terjadi:
-- **Pelari pemula** membeli sepatu balap berpelat karbon yang kaku untuk lari santai harian, sehingga memicu cedera *shin splints*.
-- **Pelari maraton** kesulitan mencari sepatu tempo pengganti saat toko sedang diskon.
-- Data lab sepatu di situs seperti RunRepeat sangat lengkap, namun belum ada aplikasi ringan berbentuk PWA yang ramah ponsel untuk referensi cepat di toko atau saat lari.
+Banyak pelari pernah mengalami hal ini saat mencari sepatu:
+- **Bingung istilah teknologi** di toko sepatu (*carbon plate, superfoam, drop, stack height*) sehingga sulit tahu sepatu mana yang benar-benar cocok untuk kaki dan kecepatan larinya.
+- **Salah beli fungsi sepatu** — misalnya memakai sepatu balap yang kaku untuk lari santai harian, sehingga kaki cepat pegal atau rentan cedera.
+- **Melihat sepatu menarik di jalan, expo, atau toko diskon**, tapi tidak tahu nama seri lengkapnya dan untuk latihan apa sepatu tersebut dibuat.
 
-**LariYuk** hadir sebagai aplikasi web mobile-first (PWA) yang dapat dibuka secara offline, menyajikan spesifikasi uji laboratorium terstandarisasi (berat gram asli, *drop*, ketebalan *stack*, busa, dan pelat) lengkap dengan rekomendasi rentang *pace* (menit/km) dan peran rotasi sepatu.
-
----
-
-## 2. Panduan Penggunaan (User POV)
-
-### Skenario 1: Mencari Sepatu Sesuai Target Latihan
-1. Buka aplikasi di browser ponsel atau install sebagai PWA via tombol **"Add to Home Screen"**.
-2. Di bagian **Kategori Rotasi**, pilih badge latihan Anda:
-   - 🟢 **Daily Trainer**: Sepatu harian serbaguna untuk melahap kilometer santai (misal: *Nike Pegasus 41*, *Asics Novablast 4*).
-   - 🟡 **Max Cushion**: Sepatu berbusa tebal untuk *recovery run* saat otot lelah (misal: *Asics Gel-Nimbus 26*).
-   - 🟠 **Tempo / Speed**: Sepatu ringan & responsif untuk lari interval / fartlek (misal: *Saucony Endorphin Speed 4*).
-   - 🔴 **Race Day**: Sepatu super dengan pelat karbon untuk mengejar *Personal Best* (misal: *Nike Vaporfly 3*).
-   - 🟣 **Trail Running**: Sepatu berpaku/lug kokoh untuk medan alam bebas (misal: *Hoka Speedgoat 5*).
-   - Aplikasi memakai sekitar 30 kategori terperinci (super shoes, stability, trail, dst.); daftar lengkap di [`docs/running-shoe-categories-guide.md`](docs/running-shoe-categories-guide.md).
-3. Persempit dengan filter **Road vs Trail**, **Brand**, **Fit** (true to size / sempit / lebar / ukuran kecil / besar), dan **Adem / Panas**.
-4. Daftar sepatu akan otomatis tersaring seketika (0 ms).
-5. Ingin membandingkan? Tekan **Bandingkan** pada 2–3 kartu (atau langsung dari lembar detail sepatu) lalu buka bar di bawah layar. Lupa nama sepatu? Pakai **Scan sepatu** — AI berjalan langsung di browser tanpa API key, lengkap dengan panduan framing tampak samping & filter kandidat Brand / Road-Trail.
-6. Bingung dengan istilahnya? Buka halaman **Panduan** (`/panduan`) untuk arti tiap kategori, sub kategori, Fit, dan Breathability.
-
-### Skenario 2: Mengecek Spesifikasi Lab di Toko Sepatu
-1. Ketik nama sepatu di kolom pencarian (misal: ketik `novablast` atau `pegasus`).
-2. Klik kartu sepatu (lengkap dengan foto produk) untuk membuka lembar **Spesifikasi Uji Lab**.
-3. Periksa parameter penting:
-   - **Target Pace**: Menunjukkan di rentang kecepatan berapa sepatu ini bekerja optimal (misal: `5:00 - 6:30 min/km`).
-   - **Heel-to-Toe Drop**: Beda ketebalan tumit vs ujung kaki.
-   - **Tebal Stack (Tumit/Depan)**: Menentukan seberapa tebal busa melindungi kaki dari impak aspal.
-   - **Fit & Adem/Panas**: apakah sepatu pas ukuran, sempit/lebar, dan seberapa berventilasi upper-nya.
-   - **Kelebihan & Kekurangan**: Poin ringkas apakah sepatu terlalu hangat, licin di jalan basah, atau sempit di jari.
-
-### Skenario 3: Penggunaan Tanpa Internet (Offline Mode)
-- Setelah dibuka pertama kali, Service Worker PWA akan menyimpan aset dan data katalog di perangkat Anda (termasuk model AI **Scan sepatu** setelah diunduh pertama kali).
-- Saat sedang di expo lari atau toko tanpa sinyal internet, pencarian katalog maupun scan foto sepatu tetap dapat digunakan secara offline.
+**LariYuk** menerjemahkan angka uji lab yang rumit menjadi panduan praktis: sepatu ini cocok untuk latihan apa, di kisaran *pace* berapa, bagaimana rasa bantalannya, apakah ukurannya sempit atau lega, serta apakah bahannya adem untuk cuaca tropis.
 
 ---
 
-## 3. Fitur Utama
+## Fitur Utama untuk Pelari
 
-- 📱 **Mobile-First & PWA**: Terasa seperti aplikasi iOS/Android native tanpa perlu download dari App Store.
-- ⚡ **Pencarian Real-Time**: Pencarian lokal dengan latensi 0 ms.
-- 👟 **Filter Medan, Brand, Fit & Kenyamanan**: filter cepat **Road vs Trail** dan **Brand**, ditambah badge & filter *True to size / Sempit / Lebar* serta *Adem / Sedang / Panas* (sirkulasi udara upper).
-- ⚖️ **Banding Sepatu**: pilih 2–3 sepatu dari kartu atau tombol **Bandingkan** di lembar detail, lalu lihat selisih berat, drop, stack, pelat, fit, dan adem/panas side-by-side di `/bandingkan`.
-- 📷 **Scan Sepatu (On-Device AI)**: model SigLIP berjalan 100% lokal di browser (WebAssembly) tanpa API key — foto tidak pernah dikirim ke server. Meminta konfirmasi unduh model (~100 MB) saat pertama kali dipakai lalu menyimpannya di cache PWA agar scan berikutnya instan & tetap jalan offline, dilengkapi panduan framing tampak samping serta filter kandidat Brand dan Road/Trail.
-- 🖼️ **Foto Produk & Panduan Filter**: thumbnail di kartu dan modal (fallback ikon bila gagal), plus halaman `/panduan` yang menjelaskan semua kategori & filter.
-- 🧪 **Spesifikasi Terstandarisasi Lab**: Data bersumber dari pengujian laboratorium independen (RunRepeat), bukan klaim iklan pabrik.
-- 💸 **Nol Biaya Operasional**: Didesain berjalan di tier gratis (Next.js di Vercel Hobby + Turso Serverless SQLite).
+- 🔍 **Cari & Saring 640+ Sepatu Seketika** — temukan sepatu berdasarkan jenis latihan, medan (**Road** atau **Trail**), merek (*Brand*), kecocokan ukuran kaki (**Fit**), hingga sirkulasi udara (**Adem / Sedang / Panas**).
+- 📷 **Scan Foto Sepatu** — arahkan kamera ke sepatu (atau pilih foto dari galeri) untuk mengenali merek dan serinya. Semua proses berjalan langsung di perangkatmu sehingga privasi fotomu 100% aman.
+- 🧪 **Data Uji Lab yang Jujur** — lihat berat asli (gram), tebal bantalan tumit & depan, *drop*, jenis busa & pelat, rekomendasi *pace* (menit/km), serta poin kelebihan dan kekurangan nyata.
+- ⚖️ **Bandingkan 2–3 Sepatu Berdampingan** — sandingkan beberapa sepatu incaran dalam satu layar untuk melihat mana yang lebih ringan, lebih empuk, atau lebih adem.
+- 📖 **Panduan Istilah yang Mudah Dipahami** — penjelasan singkat bahasa sehari-hari untuk semua kategori sepatu dan istilah teknis.
+- 📴 **Bisa Dipakai Tanpa Sinyal (Mode Offline)** — tetap lancar dibuka saat kamu berada di dalam mal, area lomba lari, atau jalur *trail* yang minim sinyal.
 
 ---
 
-## 4. Menjalankan di Lokal (Developer Guide)
+## Cara Menggunakan LariYuk
 
-### Prasyarat
-- Node.js versi 20 ke atas (disarankan v20+ untuk dukungan `process.loadEnvFile`)
-- npm / pnpm / bun
-
-### Langkah Instalasi
-```bash
-# 1. Masuk ke direktori aplikasi
-cd SepatuLariApaIni
-
-# 2. Install dependensi
-npm install
-
-# 3. Konfigurasi Environment (.env)
-# Jika belum ada file .env, salin dari template:
-cp .env.example .env
-```
-
-Pilih salah satu konfigurasi di dalam file `.env`:
-
-- **Opsi A: Turso Cloud Database (Direkomendasikan / Production-parity)**
-  ```env
-  TURSO_DATABASE_URL=libsql://database-sepatulariapaini-[username].turso.io
-  TURSO_AUTH_TOKEN=eyJhbGciOi...
-  ```
-- **Opsi B: SQLite File Lokal (Offline / Standalone)**
-  ```env
-  TURSO_DATABASE_URL=file:./data/shoes.db
-  TURSO_AUTH_TOKEN=
-  ```
-
-**Scan Sepatu (On-Device AI)**:
-- Tidak membutuhkan API key ataupun variabel environment tambahan. Model vision SigLIP (`Xenova/siglip-base-patch16-224`) berjalan 100% lokal di browser (WASM) dan mencocokkan foto terhadap indeks vektor terkuantisasi di `public/vision/`.
-- Pada pemakaian pertama, UI meminta konfirmasi unduh model (~100 MB, disimpan di `localStorage`) lalu Workbox Service Worker menyimpannya di cache agar pemakaian berikutnya dan mode offline tidak mengunduh ulang.
-
-### Manajemen & Verifikasi Database
-```bash
-# 1. Cek status koneksi database
-npm run db:check
-
-# 2. Sinkronisasi skema tabel ke database (Turso / SQLite)
-npm run db:push
-
-# 3. Masukkan data katalog awal (6 sepatu)
-npm run db:seed
-
-# 4. (Opsional) Ambil data sepatu otomatis dari RunRepeat
-# - Uji dulu tanpa menulis DB:
-npx tsx scripts/scrape-runrepeat.ts https://runrepeat.com/asics-novablast-4 --dry-run
-# - Ambil dari halaman katalog / daftar URL / per sepatu:
-npm run scrape:catalog
-npm run scrape:bulk:file
-npm run scrape https://runrepeat.com/mizuno-neo-vista
-# - Perbarui semua baris yang sudah ada (backup DB dulu):
-npm run scrape:fix
-
-# 5. Sinkronisasi inkremental SQLite lokal (shoes & shoe_images) → Turso Cloud
-npm run db:sync -- --dry-run
-npm run db:sync
-
-# 6. Audit kualitas data & jalankan unit test
-npm run db:audit
-npm run test
-
-# 7. Jalankan server pengembangan lokal
-npm run dev
-```
-
-> Detail scraper, definisi sizing/breathability, dan opsi bulk: lihat [`scripts/README.md`](scripts/README.md).
-> Sinkronisasi inkremental (`npm run db:sync`) maupun prosedur backup/rollback penuh SQLite lokal ke Turso production: lihat [`docs/DB-SYNC-TURSO.md`](docs/DB-SYNC-TURSO.md).
-> Setelah menarik perubahan skema (kolom fit/breathability), jalankan `npm run db:push` **sebelum** membuka aplikasi pada DB lama.
-
-Buka [http://localhost:3000](http://localhost:3000) di browser Anda.
+### 1. Pasang di Layar Utama HP (Opsional, Seperti Aplikasi Biasa)
+Kamu bisa langsung memakai LariYuk lewat browser, atau memasangnya ke layar utama HP tanpa perlu mengunduh dari App Store / Play Store:
+- **Di iPhone (Safari):** Buka halaman LariYuk → ketuk tombol **Bagikan (Share)** di bawah layar → pilih **Add to Home Screen (Tambahkan ke Layar Utama)**.
+- **Di Android (Chrome):** Buka halaman LariYuk → ketuk menu **titik tiga (⋮)** di pojok kanan atas → pilih **Install App / Tambahkan ke Layar Utama**.
 
 ---
 
-## 5. Deployment ke Vercel (Gratis)
-
-1. Push atau fork repositori ini ke akun GitHub Anda.
-2. Buka dashboard [Vercel](https://vercel.com/new) dan import proyek `SepatuLariApaIni`.
-3. Tambahkan **Environment Variables** di Vercel Settings:
-   - `TURSO_DATABASE_URL`: URL database Turso Anda (`libsql://...`)
-   - `TURSO_AUTH_TOKEN`: Token autentikasi Turso Anda
-4. Klik **Deploy**. Selesai. PWA dan REST API akan otomatis membaca data langsung dari Turso Cloud.
-
+### 2. Mencari Sepatu Sesuai Kebutuhan Latihanmu
+1. Ketik nama merek atau seri sepatu di **kolom pencarian** bila kamu sudah punya incaran (contoh: `Novablast`, `Pegasus`, `Clifton`, `Speedgoat`).
+2. Atau pilih **Kategori Latihan (Rotasi)** sesuai tujuan larimu:
+   - 🟢 **Daily Trainer** — sepatu harian serbaguna yang awet untuk lari santai & menambah jarak mingguan.
+   - 🟡 **Max Cushion** — bantalan ekstra tebal dan empuk untuk *recovery run* atau menjaga sendi saat kaki lelah.
+   - 🟠 **Tempo / Speed** — ringan dan responsif untuk latihan kecepatan, *interval*, atau *fartlek*.
+   - 🔴 **Race Day / Super Shoes** — sepatu performa tinggi (umumnya berpelat karbon) untuk mengejar waktu terbaik (*Personal Best*) saat lomba.
+   - 🟣 **Trail Running** — sol bercengkeram kuat untuk jalur tanah, batu, dan pegunungan.
+3. Gunakan tombol **Filter** untuk mempersempit pilihan berdasarkan:
+   - **Medan:** *Road* (jalan raya/aspal) atau *Trail* (alam bebas).
+   - **Brand:** pilih merek favoritmu.
+   - **Ukuran (Fit):** *True to size* (ukuran standar pas), *Sempit / Kecil* (disarankan naik ½–1 nomor atau pilih versi *wide*), atau *Lebar / Besar* (ruang jari lebih lega).
+   - **Sirkulasi Udara:** *Adem* (cocok untuk cuaca panas/lembap), *Sedang*, atau *Panas*.
 
 ---
 
-## 6. Dokumentasi Lain
+### 3. Mengenali Sepatu Lewat Kamera (**Scan Sepatu**)
+Tidak tahu nama sepatu yang sedang kamu lihat?
+1. Ketuk tombol **Scan Sepatu** (ikon kamera) di halaman utama.
+2. Pilih **Ambil Foto** menggunakan kamera HP atau **Pilih dari Galeri**.
+3. **Tips agar hasil akurat:** Ikuti kotak **Panduan Framing: Tampak Samping Penuh** — fotolah satu sepatu secara utuh dari arah samping dengan pencahayaan yang cukup.
+4. *(Khusus pemakaian pertama kali)* Aplikasi akan meminta izin satu kali untuk mengunduh fitur pengenalan pintar (~100 MB, disarankan menggunakan Wi-Fi). Setelah selesai, fitur ini tersimpan di perangkatmu sehingga pemakaian berikutnya langsung instan dan tetap berfungsi tanpa internet.
+5. Aplikasi akan menampilkan kandidat sepatu yang paling mirip beserta tingkat keyakinannya (*Cukup yakin* / *Perkiraan*). Kamu juga bisa mempersempit hasil tebakan dengan filter **Road / Trail** atau **Brand**, lalu ketuk kartu sepatu untuk membuka detail lengkapnya.
 
-| Dokumen | Isi |
-|---|---|
-| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Diagram sistem, struktur direktori, alur komunikasi teknologi |
-| [`docs/PROJECT_NOTES.md`](docs/PROJECT_NOTES.md) | Status implementasi, kontrak data, spesifikasi API |
-| [`docs/PRD.md`](docs/PRD.md) | Visi produk awal (sebagian ditangguhkan) |
-| [`docs/DB-SYNC-TURSO.md`](docs/DB-SYNC-TURSO.md) | Sinkronisasi SQLite lokal → Turso |
-| [`docs/running-shoe-categories-guide.md`](docs/running-shoe-categories-guide.md) | Panduan kategori sepatu |
-| [`scripts/README.md`](scripts/README.md) | Scraper, audit, definisi data |
-| [`CHANGELOG.md`](CHANGELOG.md) | Riwayat perubahan & roadmap |
+---
+
+### 4. Membaca Detail Spesifikasi Sepatu
+Ketuk kartu sepatu mana pun untuk melihat lembar ringkasannya:
+- **Target Pace (menit/km):** kisaran kecepatan lari di mana sepatu tersebut terasa paling enak dan bekerja optimal.
+- **Berat (gram):** makin ringan umumnya makin lincah untuk lari cepat.
+- **Tebal Stack (Tumit / Depan):** ketebalan bantalan di bawah tumit dan telapak depan (mm) yang meredam benturan.
+- **Heel-to-Toe Drop (mm):** selisih tinggi tumit dibanding bagian depan kaki (misalnya *drop* rendah 0–5 mm terasa lebih alami di telapak tengah/depan, sedangkan *drop* tinggi 8–12 mm ramah untuk pendaratan tumit).
+- **Busa & Pelat:** bahan bantalan dan ada/tidaknya pelat pendorong (*None*, *Nylon*, *TPU*, atau *Carbon Fiber*).
+- **Kelebihan & Kekurangan:** catatan jujur dari hasil pengujian (misalnya apakah solnya awet, tali mudah lepas, atau bagian jari terasa sempit).
+
+---
+
+### 5. Membandingkan Beberapa Sepatu Sekaligus
+1. Ketuk tombol **Bandingkan** pada **2 hingga 3 kartu sepatu** (atau dari dalam lembar detail sepatu).
+2. Panel perbandingan akan muncul di bagian bawah layar — ketuk panel tersebut untuk membuka tabel perbandingan berdampingan.
+3. Kamu bisa langsung melihat perbandingan berat, *drop*, ketebalan busa, pelat, kecocokan ukuran, hingga tingkat kesejukan tiap sepatu dalam sekali lihat.
+
+---
+
+### 6. Membaca Kamus Istilah & Memberi Masukan
+- Masih bingung arti istilah tertentu? Buka menu **Panduan** untuk penjelasan lengkap setiap kategori sepatu, ukuran (*Fit*), dan sirkulasi udara.
+- Menemukan data yang kurang tepat, punya ide fitur baru, atau ingin mendukung pengembangan aplikasi? Gunakan tombol **Lapor Bug**, **Usul Fitur**, atau **Donasi** di bagian paling bawah halaman.
+
+---
+
+## Pertanyaan Umum (FAQ)
+
+**Apakah aplikasi ini berbayar atau perlu membuat akun?**  
+Tidak. LariYuk 100% gratis dan bisa langsung digunakan tanpa registrasi maupun login.
+
+**Apakah foto yang saya ambil lewat fitur Scan Sepatu diunggah ke internet?**  
+Tidak. Pencocokan gambar dilakukan langsung di dalam browser perangkatmu sendiri — fotomu tidak pernah dikirim atau disimpan ke server mana pun.
+
+**Dari mana sumber angka spesifikasi sepatunya?**  
+Data spesifikasi fisik, ukuran, dan sirkulasi udara dirangkum dari hasil pengukuran laboratorium independen (RunRepeat) agar perbandingan antar-merek tetap objektif dan seragam.
+
+---
+
+## Dokumentasi Teknis (Untuk Developer)
+
+Ingin menjalankan kode sumber LariYuk di komputer lokal, memperbarui katalog data, atau berkontribusi secara teknis?  
+👉 Lihat **[Panduan Developer (`docs/DEVELOPER.md`)](docs/DEVELOPER.md)**.
