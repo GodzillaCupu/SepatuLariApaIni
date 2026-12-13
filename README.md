@@ -1,6 +1,6 @@
-# LariYuk — Kenali Sepatu Lari & Fungsinya dengan Mudah 👟
+# Sepatu Lari Apa Ini — Kenali Sepatu Lari & Fungsinya dengan Mudah 👟
 
-**LariYuk** adalah aplikasi panduan dan katalog **640+ sepatu lari** (aspal/*road* maupun alam/*trail*) yang membantu kamu memilih sepatu yang tepat berdasarkan **hasil pengukuran laboratorium independen** — bukan sekadar jargon iklan.
+**Sepatu Lari Apa Ini** adalah aplikasi panduan dan katalog **640+ sepatu lari** (aspal/*road* maupun alam/*trail*) yang membantu kamu memilih sepatu yang tepat berdasarkan **hasil pengukuran laboratorium independen** — bukan sekadar jargon iklan.
 
 Gratis, tanpa perlu daftar akun, bisa dipasang di HP tanpa lewat toko aplikasi, dan tetap bisa dipakai meski tanpa sinyal internet.
 
