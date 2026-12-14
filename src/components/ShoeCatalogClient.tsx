@@ -73,7 +73,7 @@ function FilterChips({
       <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
         {title}
       </p>
-      <p className="text-[11px] text-slate-500 leading-snug">{desc}</p>
+      <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">{desc}</p>
       <div className="flex flex-wrap gap-1.5">
         {options.map(([key, label]) => (
           <button
@@ -83,7 +83,7 @@ function FilterChips({
             className={`text-[11px] font-semibold px-3 py-1 rounded-full border transition-colors ${
               value === key
                 ? "bg-emerald-600 text-white border-emerald-600"
-                : "bg-white text-slate-600 border-slate-200 hover:border-emerald-300"
+                : "bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-300 dark:hover:border-emerald-500/60"
             }`}
           >
             {label}
@@ -91,7 +91,7 @@ function FilterChips({
         ))}
       </div>
       {active && active[2] && (
-        <p className="text-[11px] text-emerald-700 bg-emerald-50 rounded-lg px-2.5 py-1.5">
+        <p className="text-[11px] text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 rounded-lg px-2.5 py-1.5">
           <span className="font-semibold">{active[1]}:</span> {active[2]}
         </p>
       )}
@@ -238,7 +238,7 @@ export function ShoeCatalogClient({
 
       <div className="flex-1 w-full max-w-2xl mx-auto px-4 pt-4 space-y-4">
         {/* Hero Section */}
-        <div className="bg-gradient-to-br from-slate-900 to-slate-800 text-white p-5 rounded-3xl shadow-sm space-y-2">
+        <div className="bg-gradient-to-br from-slate-900 to-slate-800 dark:from-slate-900 dark:to-emerald-950/60 dark:border dark:border-slate-800 text-white p-5 rounded-3xl shadow-sm space-y-2">
           <div className="flex items-center gap-1.5 text-emerald-400 text-xs font-semibold">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Katalog Rotasi Sepatu Lari</span>
@@ -269,7 +269,7 @@ export function ShoeCatalogClient({
             placeholder="Cari model sepatu (contoh: Novablast, Pegasus, Vaporfly)..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-white pl-10 pr-4 py-2.5 rounded-2xl border border-slate-200/80 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all shadow-sm"
+            className="w-full bg-white dark:bg-slate-900 pl-10 pr-4 py-2.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all shadow-sm"
           />
         </div>
 
@@ -287,7 +287,7 @@ export function ShoeCatalogClient({
 
         <Link
           href="/panduan"
-          className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-600 hover:underline"
+          className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline"
         >
           <BookOpen className="w-3.5 h-3.5" /> Lihat panduan arti kategori &amp;
           filter
@@ -295,7 +295,7 @@ export function ShoeCatalogClient({
 
         {/* Arti kategori terpilih */}
         {selectedCategory && (
-          <p className="text-[11px] text-slate-600 bg-white border border-slate-200/80 rounded-xl px-3 py-2 leading-snug">
+          <p className="text-[11px] text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl px-3 py-2 leading-snug">
             <span className="font-semibold">
               {CATEGORIES.find((c) => c.key === selectedCategory)?.label}:
             </span>{" "}
@@ -308,10 +308,10 @@ export function ShoeCatalogClient({
           <button
             type="button"
             onClick={() => setShowFilter((v) => !v)}
-            className="w-full flex items-center justify-between bg-white border border-slate-200/80 rounded-2xl px-3.5 py-2.5 text-xs font-semibold text-slate-700 shadow-sm"
+            className="w-full flex items-center justify-between bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl px-3.5 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-sm"
           >
             <span className="flex items-center gap-2">
-              <SlidersHorizontal className="w-4 h-4 text-emerald-600" />
+              <SlidersHorizontal className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
               Fit &amp; Breathability
               {(sizingFilter || breathFilter) && (
                 <span className="bg-emerald-600 text-white text-[10px] rounded-full px-1.5 py-0.5">
@@ -326,7 +326,7 @@ export function ShoeCatalogClient({
             />
           </button>
           {showFilter && (
-            <div className="bg-white border border-slate-200/80 rounded-2xl p-3.5 space-y-4 shadow-sm">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3.5 space-y-4 shadow-sm">
               <FilterChips
                 title="Fit"
                 desc="Kecocokan ukuran sepatu di kaki (panjang & lebar) berdasarkan ulasan pelari."
@@ -350,7 +350,7 @@ export function ShoeCatalogClient({
                     setSizingFilter("");
                     setBreathFilter("");
                   }}
-                  className="text-[11px] font-semibold text-emerald-600 hover:underline"
+                  className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline"
                 >
                   Hapus filter Fit &amp; Breathability
                 </button>
@@ -362,7 +362,7 @@ export function ShoeCatalogClient({
         {/* Shoe List Grid */}
         <div className="pt-2">
           <div className="flex items-center justify-between mb-3">
-            <p className="text-xs font-bold text-slate-700">
+            <p className="text-xs font-bold text-slate-700 dark:text-slate-200">
               Daftar Sepatu ({filteredShoes.length})
               {filteredShoes.length > PAGE_SIZE && (
                 <span className="font-medium text-slate-400">
@@ -375,7 +375,7 @@ export function ShoeCatalogClient({
               <button
                 type="button"
                 onClick={resetAllFilters}
-                className="text-[11px] font-semibold text-emerald-600 hover:underline"
+                className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline"
               >
                 Reset Filter
               </button>
@@ -383,9 +383,9 @@ export function ShoeCatalogClient({
           </div>
 
           {filteredShoes.length === 0 ? (
-            <div className="text-center py-16 bg-white rounded-2xl border border-dashed border-slate-200 p-6 space-y-2">
+            <div className="text-center py-16 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 p-6 space-y-2">
               <p className="text-2xl">👟</p>
-              <h4 className="text-sm font-bold text-slate-800">
+              <h4 className="text-sm font-bold text-slate-800 dark:text-slate-200">
                 Sepatu Tidak Ditemukan
               </h4>
               <p className="text-xs text-slate-400 max-w-xs mx-auto">
@@ -418,7 +418,7 @@ export function ShoeCatalogClient({
       {/* Bar Bandingkan (melayang tipis di bawah layar saat aktif, tidak terhalang footer flow normal) */}
       {compareIds.length > 0 && (
         <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] inset-x-0 z-30 px-3 pointer-events-none">
-          <div className="max-w-2xl mx-auto bg-slate-900 text-white rounded-2xl shadow-lg px-3.5 py-2.5 flex items-center gap-3 pointer-events-auto">
+          <div className="max-w-2xl mx-auto bg-slate-900 dark:bg-slate-800 dark:border dark:border-slate-700 text-white rounded-2xl shadow-lg px-3.5 py-2.5 flex items-center gap-3 pointer-events-auto">
             <GitCompareArrows className="w-4 h-4 text-emerald-400 shrink-0" />
             <p className="text-xs flex-1 min-w-0 truncate">
               {compareIds.length} sepatu dipilih

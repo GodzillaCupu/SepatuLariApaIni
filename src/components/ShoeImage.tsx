@@ -32,12 +32,18 @@ export function ShoeImage({
 
   const failed = normalizedSrc !== null && failedSrc === normalizedSrc;
 
+  const hasImage = Boolean(normalizedSrc && !failed);
+
   return (
-    <div className={`relative overflow-hidden bg-slate-50 ${className}`}>
-      {normalizedSrc && !failed ? (
+    <div
+      className={`relative overflow-hidden ${
+        hasImage ? "bg-slate-50 dark:bg-white" : "bg-slate-50 dark:bg-slate-800/80"
+      } ${className}`}
+    >
+      {hasImage ? (
         <Image
-          key={normalizedSrc}
-          src={normalizedSrc}
+          key={normalizedSrc!}
+          src={normalizedSrc!}
           alt={alt}
           fill
           sizes={sizes}
@@ -50,7 +56,7 @@ export function ShoeImage({
       ) : (
         <div
           data-testid="shoe-image-fallback"
-          className="absolute inset-0 flex items-center justify-center text-slate-300"
+          className="absolute inset-0 flex items-center justify-center text-slate-300 dark:text-slate-600"
         >
           <Footprints className="w-8 h-8 max-w-[60%] max-h-[60%]" />
         </div>

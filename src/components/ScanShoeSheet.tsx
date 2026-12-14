@@ -41,9 +41,9 @@ const DEV_SAMPLES = [
 ];
 
 const CONFIDENCE_UI: Record<Confidence, { label: string; cls: string }> = {
-  kuat: { label: "Cukup yakin", cls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-  sedang: { label: "Perkiraan", cls: "bg-amber-50 text-amber-700 border-amber-200" },
-  lemah: { label: "Kurang yakin", cls: "bg-rose-50 text-rose-700 border-rose-200" },
+  kuat: { label: "Cukup yakin", cls: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+  sedang: { label: "Perkiraan", cls: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30" },
+  lemah: { label: "Kurang yakin", cls: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30" },
 };
 
 const TRACK_OPTIONS: { key: TrackFilter; label: string }[] = [
@@ -74,7 +74,7 @@ function SideProfileFramingOverlay({ live = false }: { live?: boolean }) {
       className={`pointer-events-none select-none flex flex-col items-center justify-between ${
         live
           ? "absolute inset-0 p-3.5 bg-gradient-to-b from-slate-950/45 via-transparent to-slate-950/55"
-          : "relative rounded-2xl border border-dashed border-emerald-300/90 bg-gradient-to-br from-emerald-50/70 via-white to-slate-50 p-3.5"
+          : "relative rounded-2xl border border-dashed border-emerald-300/90 dark:border-emerald-500/40 bg-gradient-to-br from-emerald-50/70 via-white to-slate-50 dark:from-emerald-950/40 dark:via-slate-900 dark:to-slate-800/80 p-3.5"
       }`}
     >
       <div className="w-full flex items-center justify-center">
@@ -82,7 +82,7 @@ function SideProfileFramingOverlay({ live = false }: { live?: boolean }) {
           className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
             live
               ? "bg-slate-900/80 text-emerald-300 border border-emerald-400/40"
-              : "bg-emerald-100/80 text-emerald-800"
+              : "bg-emerald-100/80 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300"
           }`}
         >
           Panduan Framing: Tampak Samping Penuh
@@ -116,7 +116,7 @@ function SideProfileFramingOverlay({ live = false }: { live?: boolean }) {
         {/* SVG siluet sepatu lari tampak samping */}
         <svg
           viewBox="0 0 240 110"
-          className={`w-4/5 h-4/5 ${live ? "text-emerald-300/85" : "text-emerald-600/75"}`}
+          className={`w-4/5 h-4/5 ${live ? "text-emerald-300/85" : "text-emerald-600/75 dark:text-emerald-400/80"}`}
           fill="none"
           aria-hidden="true"
         >
@@ -154,7 +154,7 @@ function SideProfileFramingOverlay({ live = false }: { live?: boolean }) {
 
       <p
         className={`text-[10px] text-center leading-snug ${
-          live ? "text-slate-100 font-medium" : "text-slate-500"
+          live ? "text-slate-100 font-medium" : "text-slate-500 dark:text-slate-400"
         }`}
       >
         Sejajarkan 1 sepatu dari samping (tumit hingga ujung jari), cahaya terang &amp; logo terlihat jelas.
@@ -336,10 +336,10 @@ export function ScanShoeSheet({ open, shoes, onClose, onSelectShoe }: Props) {
   };
 
   const candidateFilterPanel = (
-    <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 space-y-2.5">
+    <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3 space-y-2.5">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[11px] font-bold text-slate-600 flex items-center gap-1.5">
-          <SlidersHorizontal className="w-3.5 h-3.5 text-emerald-600" />
+        <p className="text-[11px] font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+          <SlidersHorizontal className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
           Filter Kandidat (Opsional)
         </p>
         {(trackFilter || brandFilter) && (
@@ -349,7 +349,7 @@ export function ScanShoeSheet({ open, shoes, onClose, onSelectShoe }: Props) {
               setTrackFilter("");
               setBrandFilter("");
             }}
-            className="text-[11px] font-semibold text-emerald-600 hover:underline"
+            className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline"
           >
             Reset
           </button>
@@ -358,7 +358,7 @@ export function ScanShoeSheet({ open, shoes, onClose, onSelectShoe }: Props) {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         {/* Segmented Road / Trail */}
-        <div className="grid grid-cols-3 bg-white p-0.5 rounded-xl border border-slate-200">
+        <div className="grid grid-cols-3 bg-white dark:bg-slate-900 p-0.5 rounded-xl border border-slate-200 dark:border-slate-700">
           {TRACK_OPTIONS.map((opt) => (
             <button
               key={opt.key}
@@ -368,8 +368,8 @@ export function ScanShoeSheet({ open, shoes, onClose, onSelectShoe }: Props) {
               }}
               className={`py-1.5 px-2 rounded-lg text-[11px] font-semibold transition-colors ${
                 trackFilter === opt.key
-                  ? "bg-slate-900 text-white"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900"
+                  : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100"
               }`}
             >
               {opt.label}
@@ -382,7 +382,7 @@ export function ScanShoeSheet({ open, shoes, onClose, onSelectShoe }: Props) {
           aria-label="Filter brand kandidat scan"
           value={brandFilter}
           onChange={(e) => setBrandFilter(e.target.value)}
-          className="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none focus:border-emerald-500"
+          className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:border-emerald-500"
         >
           <option value="">Semua Brand ({brandOptions.length})</option>
           {brandOptions.map((b) => (
@@ -403,21 +403,21 @@ export function ScanShoeSheet({ open, shoes, onClose, onSelectShoe }: Props) {
       : [];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm">
-      <div className="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] overflow-y-auto p-5 space-y-4 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 dark:bg-slate-950/75 backdrop-blur-sm">
+      <div className="bg-white dark:bg-slate-900 w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] overflow-y-auto p-5 space-y-4 shadow-2xl border border-transparent dark:border-slate-800">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <h2 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
-              <Camera className="w-4 h-4 text-emerald-600" /> Scan Sepatu (On-Device AI)
+            <h2 className="text-base font-extrabold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+              <Camera className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> Scan Sepatu (On-Device AI)
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Dikenali langsung di perangkatmu tanpa API key — foto tidak pernah dikirim ke server.
             </p>
           </div>
           <button
             onClick={close}
             aria-label="Tutup"
-            className="w-8 h-8 rounded-full bg-slate-200/70 hover:bg-slate-300 flex items-center justify-center text-slate-600 shrink-0"
+            className="w-8 h-8 rounded-full bg-slate-200/70 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -462,7 +462,7 @@ export function ScanShoeSheet({ open, shoes, onClose, onSelectShoe }: Props) {
               <button
                 type="button"
                 onClick={() => galleryRef.current?.click()}
-                className="flex flex-col items-center gap-1.5 bg-white border border-slate-200 hover:border-emerald-300 text-slate-700 rounded-2xl py-4 text-xs font-bold"
+                className="flex flex-col items-center gap-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-300 dark:hover:border-emerald-500/60 text-slate-700 dark:text-slate-200 rounded-2xl py-4 text-xs font-bold"
               >
                 <ImagePlus className="w-6 h-6" /> Dari galeri
               </button>
@@ -486,7 +486,7 @@ export function ScanShoeSheet({ open, shoes, onClose, onSelectShoe }: Props) {
               <button
                 type="button"
                 onClick={reset}
-                className="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                className="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
               >
                 Batal
               </button>
@@ -504,7 +504,7 @@ export function ScanShoeSheet({ open, shoes, onClose, onSelectShoe }: Props) {
                   setState({ phase: "idle" });
                   cameraRef.current?.click();
                 }}
-                className="px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                className="px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
               >
                 Kamera HP
               </button>
@@ -513,7 +513,7 @@ export function ScanShoeSheet({ open, shoes, onClose, onSelectShoe }: Props) {
         )}
 
         {state.phase === "idle" && isDev && (
-          <div className="text-[11px] bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-amber-900 space-y-1.5">
+          <div className="text-[11px] bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 rounded-xl p-2.5 text-amber-900 dark:text-amber-200 space-y-1.5">
             <p className="font-bold">Uji cepat (dev)</p>
             <div className="flex flex-wrap gap-1.5">
               {DEV_SAMPLES.map((d) => (
@@ -521,7 +521,7 @@ export function ScanShoeSheet({ open, shoes, onClose, onSelectShoe }: Props) {
                   key={d.file}
                   data-testid={`sample-${d.file}`}
                   onClick={() => loadSample(d.file)}
-                  className="px-2.5 py-1 rounded-full bg-white border border-amber-300 font-semibold hover:bg-amber-100"
+                  className="px-2.5 py-1 rounded-full bg-white dark:bg-slate-800 border border-amber-300 dark:border-amber-500/40 font-semibold hover:bg-amber-100 dark:hover:bg-amber-500/20"
                 >
                   {d.label}
                 </button>
@@ -538,24 +538,24 @@ export function ScanShoeSheet({ open, shoes, onClose, onSelectShoe }: Props) {
             <img
               src={state.preview}
               alt="Foto yang dipindai"
-              className="w-full max-h-52 object-contain rounded-2xl border border-slate-100 bg-slate-50"
+              className="w-full max-h-52 object-contain rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/80"
             />
           )}
 
         {state.phase === "confirm-download" && (
           <div
             data-testid="model-download-confirm"
-            className="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4 space-y-3"
+            className="bg-emerald-50/80 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 rounded-2xl p-4 space-y-3"
           >
             <div className="flex items-start gap-2.5">
               <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5">
                 <Download className="w-4 h-4" />
               </div>
               <div className="space-y-1">
-                <h3 className="text-xs font-extrabold text-slate-900">
+                <h3 className="text-xs font-extrabold text-slate-900 dark:text-slate-100">
                   Unduh Model Pengenal AI (~100 MB)?
                 </h3>
-                <p className="text-[11px] text-slate-600 leading-relaxed">
+                <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
                   Untuk pertama kali memakai Scan Sepatu, aplikasi perlu mengunduh model AI visual
                   (~100 MB) ke perangkatmu. Unduhan ini <strong>hanya sekali</strong> dan disimpan
                   otomatis di cache PWA agar pemakaian berikutnya instan (termasuk saat offline).
@@ -566,7 +566,7 @@ export function ScanShoeSheet({ open, shoes, onClose, onSelectShoe }: Props) {
               <button
                 type="button"
                 onClick={reset}
-                className="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                className="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700"
               >
                 Batal
               </button>
@@ -583,14 +583,14 @@ export function ScanShoeSheet({ open, shoes, onClose, onSelectShoe }: Props) {
 
         {state.phase === "loading" && (
           <div className="space-y-2 py-2">
-            <div className="flex items-center justify-center gap-2 text-xs text-slate-600">
+            <div className="flex items-center justify-center gap-2 text-xs text-slate-600 dark:text-slate-300">
               <Loader2 className="w-4 h-4 animate-spin text-emerald-500" />
               {state.fraction !== null && state.fraction < 1
                 ? `Mengunduh model pengenal (sekali saja) ${Math.round(state.fraction * 100)}%`
                 : "Mengenali sepatu di perangkat..."}
             </div>
             {state.fraction !== null && state.fraction < 1 && (
-              <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+              <div className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-emerald-500 transition-all"
                   style={{ width: `${Math.max(4, Math.round(state.fraction * 100))}%` }}
@@ -601,7 +601,7 @@ export function ScanShoeSheet({ open, shoes, onClose, onSelectShoe }: Props) {
         )}
 
         {state.phase === "error" && (
-          <div className="bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl p-3.5 text-xs space-y-2">
+          <div className="bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-rose-800 dark:text-rose-200 rounded-2xl p-3.5 text-xs space-y-2">
             <p className="flex items-center gap-1.5 font-bold">
               <AlertCircle className="w-4 h-4 shrink-0" /> {state.message}
             </p>
@@ -631,14 +631,14 @@ export function ScanShoeSheet({ open, shoes, onClose, onSelectShoe }: Props) {
             </div>
 
             {displayedPrediction.confidence === "lemah" && localCandidates.length > 0 && (
-              <p className="text-[11px] text-slate-500">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 Kemiripan masih rendah. Coba foto ulang dari tampak samping dengan pencahayaan terang,
                 atau persempit dengan filter Brand / Medan di atas.
               </p>
             )}
 
             {localCandidates.length === 0 ? (
-              <div className="flex items-start gap-2 bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 text-xs text-slate-600">
+              <div className="flex items-start gap-2 bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3.5 text-xs text-slate-600 dark:text-slate-300">
                 <SearchX className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
                 <p>
                   Tidak ada kandidat di indeks yang cocok dengan filter Brand/Medan saat ini. Coba
@@ -657,8 +657,8 @@ export function ScanShoeSheet({ open, shoes, onClose, onSelectShoe }: Props) {
                     }}
                     className={`w-full text-left flex items-center gap-3 rounded-xl p-2.5 border transition-colors ${
                       i === 0
-                        ? "bg-emerald-50 border-emerald-200"
-                        : "bg-white border-slate-200 hover:border-emerald-300"
+                        ? "bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-500/30"
+                        : "bg-white dark:bg-slate-800/60 border-slate-200 dark:border-slate-800 hover:border-emerald-300 dark:hover:border-emerald-500/60"
                     }`}
                   >
                     <span className="w-5 text-center text-[11px] font-extrabold text-slate-400">
@@ -668,14 +668,14 @@ export function ScanShoeSheet({ open, shoes, onClose, onSelectShoe }: Props) {
                       src={s.imageUrl}
                       alt={`${s.brand} ${s.model}`}
                       sizes="48px"
-                      className="w-12 h-12 rounded-lg border border-slate-100 shrink-0"
+                      className="w-12 h-12 rounded-lg border border-slate-100 dark:border-slate-800 shrink-0"
                       imageClassName="p-1"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-bold text-slate-900 truncate">
+                      <p className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
                         {s.brand} {s.model}
                       </p>
-                      <p className="text-[10px] text-slate-500 truncate">
+                      <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
                         {s.surface} · {s.primaryUse}
                       </p>
                     </div>
@@ -687,7 +687,7 @@ export function ScanShoeSheet({ open, shoes, onClose, onSelectShoe }: Props) {
             {isDev && (
               <details
                 open
-                className="text-[11px] bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-amber-900"
+                className="text-[11px] bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 rounded-xl p-2.5 text-amber-900 dark:text-amber-200"
               >
                 <summary className="font-bold cursor-pointer">Debug on-device (dev)</summary>
                 <pre className="mt-1.5 whitespace-pre-wrap break-words font-mono">
@@ -712,7 +712,7 @@ export function ScanShoeSheet({ open, shoes, onClose, onSelectShoe }: Props) {
               <button
                 type="button"
                 onClick={reset}
-                className="text-xs font-semibold text-emerald-600 hover:underline"
+                className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline"
               >
                 Scan foto lain
               </button>

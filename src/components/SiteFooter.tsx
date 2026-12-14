@@ -13,15 +13,15 @@ export function SiteFooter() {
 
   return (
     <>
-      <footer className="mt-10 bg-white border-t border-slate-200/70 px-4 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-        <div className="max-w-2xl mx-auto space-y-2.5 text-[11px] text-slate-500">
+      <footer className="mt-10 bg-white dark:bg-slate-900 border-t border-slate-200/70 dark:border-slate-800 px-4 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] transition-colors">
+        <div className="max-w-2xl mx-auto space-y-2.5 text-[11px] text-slate-500 dark:text-slate-400">
           <div className="flex flex-wrap items-center justify-center gap-2">
             {(["bug", "feature"] as FeedbackKind[]).map((k) => (
               <button
                 key={k}
                 type="button"
                 onClick={() => setFeedback(k)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 hover:border-emerald-300 active:scale-95 transition"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-emerald-300 dark:hover:border-emerald-500/60 active:scale-95 transition"
               >
                 <span>{FEEDBACK[k].emoji}</span>
                 {FEEDBACK[k].label}
@@ -30,7 +30,7 @@ export function SiteFooter() {
             <button
               type="button"
               onClick={() => setOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-emerald-200 bg-emerald-50 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 active:scale-95 transition"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/15 text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 active:scale-95 transition"
             >
               <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500" /> Donasi
             </button>
@@ -43,7 +43,7 @@ export function SiteFooter() {
                 href={developer.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-bold text-slate-700 hover:underline"
+                className="font-bold text-slate-700 dark:text-slate-200 hover:underline"
               >
                 {developer.name}
               </a>

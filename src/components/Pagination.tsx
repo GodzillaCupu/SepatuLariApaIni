@@ -26,7 +26,7 @@ export function Pagination({ page, totalPages, onChange }: Props) {
   if (totalPages <= 1) return null;
 
   const base = "h-8 min-w-8 px-2 rounded-full text-xs font-semibold border transition-colors flex items-center justify-center";
-  const idle = "bg-white text-slate-600 border-slate-200 hover:border-emerald-300";
+  const idle = "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-emerald-300 dark:hover:border-emerald-500/60";
 
   return (
     <nav aria-label="Halaman" className="flex items-center justify-center gap-1.5 pt-4 flex-wrap">

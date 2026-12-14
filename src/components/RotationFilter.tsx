@@ -139,7 +139,7 @@ export function RotationFilter({
           <div
             role="group"
             aria-label="Filter Road vs Trail"
-            className="grid grid-cols-3 gap-1.5 bg-white p-1 rounded-2xl border border-slate-200/80 shadow-sm"
+            className="grid grid-cols-3 gap-1.5 bg-white dark:bg-slate-900 p-1 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm"
           >
             {(
               [
@@ -156,8 +156,8 @@ export function RotationFilter({
                   onClick={() => onSelectTrack(item.key)}
                   className={`py-2 px-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
                     active
-                      ? "bg-slate-900 text-white shadow-sm"
-                      : "text-slate-600 hover:bg-slate-50"
+                      ? "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 shadow-sm"
+                      : "text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
                   }`}
                 >
                   <span>{item.emoji}</span>
@@ -165,7 +165,9 @@ export function RotationFilter({
                   {typeof item.count === "number" && (
                     <span
                       className={`text-[10px] font-semibold px-1.5 py-0.2 rounded-full ${
-                        active ? "bg-white/20 text-white" : "bg-slate-100 text-slate-500"
+                        active
+                          ? "bg-white/20 dark:bg-slate-900/15 text-white dark:text-slate-900"
+                          : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
                       }`}
                     >
                       {item.count}
@@ -189,7 +191,7 @@ export function RotationFilter({
               aria-label="Pilih Brand Sepatu"
               value={selectedBrand}
               onChange={(e) => onSelectBrand(e.target.value)}
-              className="bg-white border border-slate-200/80 rounded-xl px-2.5 py-1 text-xs font-semibold text-slate-700 focus:outline-none focus:border-emerald-500 shadow-sm max-w-[210px]"
+              className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl px-2.5 py-1 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:border-emerald-500 shadow-sm max-w-[210px]"
             >
               <option value="">Semua Brand</option>
               {brands.map((b) => (
@@ -207,7 +209,7 @@ export function RotationFilter({
               className={`whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold transition-all shrink-0 ${
                 selectedBrand === ""
                   ? "bg-emerald-600 text-white shadow-sm"
-                  : "bg-white text-slate-600 border border-slate-200/80 hover:bg-slate-50"
+                  : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800"
               }`}
             >
               Semua Brand
@@ -222,7 +224,7 @@ export function RotationFilter({
                   className={`whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold transition-all shrink-0 flex items-center gap-1 ${
                     active
                       ? "bg-emerald-600 text-white shadow-sm"
-                      : "bg-white text-slate-600 border border-slate-200/80 hover:border-emerald-300"
+                      : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-800 hover:border-emerald-300 dark:hover:border-emerald-500/60"
                   }`}
                 >
                   <span>{b.brand}</span>
@@ -251,8 +253,8 @@ export function RotationFilter({
                 onClick={() => onSelect(cat.key)}
                 className={`whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all shrink-0 flex items-center gap-1.5 ${
                   isActive
-                    ? "bg-slate-900 text-white shadow-sm"
-                    : "bg-white text-slate-600 border border-slate-200/80 hover:bg-slate-50"
+                    ? "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 shadow-sm"
+                    : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800"
                 }`}
               >
                 <span>{cat.emoji}</span>
