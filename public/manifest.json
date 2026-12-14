@@ -1,7 +1,7 @@
 {
-  "name": "LariYuk - Panduan Rotasi Sepatu Lari",
-  "short_name": "LariYuk",
-  "description": "Database lab specs dan panduan rotasi sepatu lari terlengkap",
+  "name": "Sepatu Lari Apa Ini-Database lab specs sepatu",
+  "short_name": "SepatuLariApaIni",
+  "description": "Database lab specs sepatu",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
