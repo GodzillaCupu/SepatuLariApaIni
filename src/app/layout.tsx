@@ -2,13 +2,13 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "LariYuk - Panduan Rotasi & Lab Specs Sepatu Lari",
+  title: "SepatuLariApaIni - Lab Specs Sepatu Lari",
   description: "Cari tahu peran sepatu lari Anda: Daily Trainer, Max Cushion, Tempo, atau Race Day dengan spesifikasi uji lab terpercaya.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "LariYuk",
+    title: "SepatuLariApaIni",
   },
 };
 
