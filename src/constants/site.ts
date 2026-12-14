@@ -2,7 +2,7 @@
 export const SITE = {
   developer: {
     name: "GodzillaCupu",
-    url: "https://www.instagram.com/godzillacupu/",
+    url: "https://github.com/GodzillaCupu",
   },
   donation: {
     /** QR Saweria (file di /public). */
