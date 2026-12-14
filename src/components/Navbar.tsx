@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Footprints, WifiOff, Sparkles } from "lucide-react";
+import Image from "next/image";
+import { WifiOff, Sparkles } from "lucide-react";
 
 export function Navbar() {
   const [isOnline, setIsOnline] = useState(true);
@@ -23,9 +24,15 @@ export function Navbar() {
     <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-100 shadow-sm">
       <div className="max-w-2xl mx-auto px-4 h-14 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-white shadow-sm">
-            <Footprints className="w-5 h-5" />
-          </div>
+          <Image
+            src="/icons/icon-192x192.png"
+            alt="Logo LariYuk"
+            width={36}
+            height={36}
+            priority
+            unoptimized
+            className="w-9 h-9 rounded-xl shadow-sm object-cover shrink-0"
+          />
           <div>
             <h1 className="text-base font-bold tracking-tight text-slate-900 leading-none">
               LariYuk
